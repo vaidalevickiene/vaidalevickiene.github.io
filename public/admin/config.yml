@@ -156,7 +156,7 @@ singletons:
       - { name: vardas, label: Vardas ir pavardė, widget: string, required: false, hint: Svetainėje rodoma skiltyje „Rekvizitai“. Palikus tuščią – nerodoma. }
       - { name: telefonas, label: Telefonas, widget: string, required: false, hint: "Galima rašyti ir taip: 0 612 34567, ir taip: +370 612 34567." }
       - { name: epastas, label: El. paštas, widget: string, required: false }
-      - { name: facebook, label: „Facebook“ puslapio nuoroda, widget: string, required: false, hint: "Visas puslapio adresas, pvz.: https://www.facebook.com/…" }
+      - { name: facebook, label: „Facebook“ puslapio nuoroda, widget: string, required: false, hint: "Atsidarykite savo puslapį naršyklėje ir nukopijuokite čia jo adresą." }
       - { name: adresas, label: Adresas, widget: string, required: false, hint: Pagal jį veikia ir nuoroda „Rodyti žemėlapyje“. }
   - name: nustatymai
     label: Svetainės nustatymai
