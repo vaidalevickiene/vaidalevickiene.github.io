@@ -1,0 +1,63 @@
+name: Svetainės publikavimas
+
+on:
+  push:
+    branches: [main]
+  # Paleidimas ranka: Actions → Svetainės publikavimas → Run workflow
+  workflow_dispatch:
+
+# Vienu metu vykdomas tik vienas publikavimas; pradėtas darbas nenutraukiamas, o laukiantys neatšaukiami:
+# kitaip, greitai išsaugojus kelis darbus, „GitHub“ atšauktuosius rodytų kaip nepavykusius
+concurrency:
+  group: publikavimas
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  kurimas:
+    name: Kūrimas
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      # Visada naujausia versija: laukęs darbas publikuoja ir tai, kas išsaugota po jo
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Priklausomybės
+        run: npm ci --omit=dev --no-audit --no-fund
+
+      # Testai naudoja savo bandomąjį turinį (tests/pavyzdziai), todėl klaida užsakovės turinyje
+      # publikavimo nestabdo, o klaida kode – sustabdo
+      - name: Testai
+        run: npm test
+
+      # Nuotraukų podėlį („Save Astro cache“) šis veiksmas išsaugo iškart po sėkmingo kūrimo
+      - name: Svetainės kūrimas
+        uses: withastro/action@v6
+
+      # Viršijus ribą, darbas čia baigiasi klaida ir „Publikavimas“ nevykdomas – lankytojams lieka ankstesnė versija
+      - name: Ar svetainė telpa
+        run: node scripts/talpa.mjs
+
+  publikavimas:
+    name: Publikavimas
+    needs: kurimas
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
