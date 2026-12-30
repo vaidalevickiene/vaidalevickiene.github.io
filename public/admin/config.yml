@@ -1,0 +1,166 @@
+# „Sveltia CMS“ konfigūracija (https://sveltiacms.app/en/docs).
+# Laukai turi sutapti su src/lib/darbai.ts ir src/lib/duomenys.ts.
+# Etiketės ir užuominos – tai, ką mato užsakovė: rašykite aiškiai ir lietuviškai, be techninių žodžių.
+
+backend:
+  name: github
+  repo: vaidalevickiene/vaidalevickiene.github.io
+  branch: main
+  # skip_ci tyčia nenurodyta: kiekvienas išsaugojimas publikuojamas, o mygtukas yra vienas – „Save“
+  auth_methods: [token]
+  # Vieno failo skilčių (Kontaktai, Kainos…) žinutės. {{collection}} čia netinka: vietoj skilties vardo CMS įrašo
+  # žodį „Failai“ redaktoriaus naršyklės kalba. Darbai turi savo žinutes
+  commit_messages:
+    create: 'Duomenys sukurti: {{slug}}'
+    update: 'Duomenys pakeisti: {{slug}}'
+    delete: 'Duomenys ištrinti: {{slug}}'
+    uploadMedia: 'Įkeltas failas: {{path}}'
+    updateMedia: 'Pakeistas failo aprašas: {{path}}'
+    deleteMedia: 'Ištrintas failas: {{path}}'
+
+site_url: https://vaidalevickiene.github.io
+display_url: https://vaidalevickiene.github.io
+logo:
+  src: /favicon.svg
+show_preview_links: false
+
+# Bendro nuotraukų katalogo nėra: kiekvieno darbo nuotraukos – jo paties kataloge. CMS šį lauką reikalauja nurodyti
+media_folder: src/darbai
+public_folder: ''
+
+media_libraries:
+  # Svetimų nuotraukų bibliotekos ir paveikslėlių kūrimas čia nereikalingi – tik painiotų
+  stock_assets: false
+  image_creation: false
+  default:
+    config:
+      folders: [entry] # nuotraukos – tik šalia savo įrašo
+  all:
+    max_file_size: 15728640 # 15 MB
+    slugify_filename: true
+    transformations:
+      # Telefonu darytos nuotraukos sumažinamos dar naršyklėje; kartu dingsta ir jų metaduomenys (vieta, laikas)
+      raster_image: { format: webp, quality: 80, width: 1600, height: 1600 }
+
+slug:
+  encoding: ascii
+  clean_accents: true
+  timezone: local
+
+# Tuščių laukų į failus nerašo
+output:
+  omit_empty_optional_fields: true
+
+editor:
+  preview: false
+  second_pane: false
+  assistant: false
+
+collections:
+  - name: darbai
+    label: Darbai
+    label_singular: Darbas
+    description: Atlikti darbai su nuotraukomis. Išsaugotas darbas svetainėje atsiranda per kelias minutes.
+    icon: chair
+    folder: src/darbai
+    # Kiekvienas darbas – savo kataloge kartu su nuotraukomis: ištrynus darbą, ištrinamos ir jos
+    path: '{{slug}}/index'
+    media_folder: ''
+    public_folder: ''
+    extension: yml
+    format: yaml
+    commit_messages:
+      create: 'Naujas darbas: {{fields.pavadinimas | default(''{{slug}}'')}}'
+      update: 'Darbas pakeistas: {{fields.pavadinimas | default(''{{slug}}'')}}'
+      delete: 'Darbas ištrintas: {{slug}}'
+    identifier_field: pavadinimas
+    # Adresas sudaromas iš datos ir pavadinimo ir vėliau nesikeičia, net pakeitus pavadinimą
+    slug: { template: '{{fields.data | date(''YYYY-MM-DD'')}}-{{fields.pavadinimas}}', editable: false }
+    summary: '{{pavadinimas}}'
+    sortable_fields: { fields: [data, pavadinimas], default: { field: data, direction: descending } }
+    fields:
+      - { name: pavadinimas, label: Pavadinimas, widget: string, hint: "Trumpai, koks baldas, pvz.: Kampinė sofa pilku audiniu." }
+      - name: rusis
+        label: Rūšis
+        widget: select
+        options: [Sofos ir kampai, Foteliai, Kėdės, Kita]
+        hint: Pagal ją svetainėje galima atsirinkti darbus.
+      - name: nuotraukos
+        label: Baigto baldo nuotraukos
+        widget: image
+        multiple: true
+        choose_url: false
+        min: 1
+        hint: "Galite pasirinkti kelias iš karto, tiesiai iš telefono. Pirmoji nuotrauka bus viršelis – ji matoma darbų sąraše."
+      - name: pries
+        label: Nuotrauka „prieš“
+        widget: image
+        required: false
+        choose_url: false
+        hint: "Nebūtina. Kaip baldas atrodė prieš pertraukiant. Įkėlus svetainėje atsiranda palyginimas: lankytojas patraukia sagą ir mato tą patį baldą prieš ir po. Gražiausiai atrodo, kai abi nuotraukos darytos iš tos pačios vietos – iš tos pačios pusės ir tokiu pat atstumu."
+      - { name: aprasas, label: Aprašymas, widget: text, required: false, hint: "Nebūtina. Keli sakiniai: koks audinys, kas dar pakeista." }
+      - { name: data, label: Data, widget: datetime, type: date, format: YYYY-MM-DD, default: '{{now}}', hint: Naujausi darbai svetainėje rodomi pirmi. }
+
+singletons:
+  - name: pradzia
+    label: Pradžios puslapis
+    icon: home
+    file: src/data/pradzia.yml
+    fields:
+      - { name: sakinys, label: Sakinys po pavadinimu, widget: text, required: false, hint: "Vienas sakinys – ką darote." }
+      - { name: vietove, label: Vietovė, widget: string, required: false, hint: "Rodoma šalia sakinio ir svetainės apačioje, pvz.: Žiaukos, Klaipėdos r." }
+      - name: darbas
+        label: Darbas puslapio viršuje
+        widget: relation
+        collection: darbai
+        value_field: '{{slug}}'
+        display_fields: ['{{pavadinimas}} ({{data}})']
+        search_fields: [pavadinimas]
+        dropdown_threshold: 0
+        required: false
+        hint: "Nebūtina. Kurio darbo nuotrauką rodyti viršuje. Nieko nepasirinkus, rodomas naujausias darbas, turintis nuotrauką „prieš“."
+  - name: paslaugos
+    label: Paslaugos
+    icon: format_list_bulleted
+    file: src/data/paslaugos.yml
+    fields:
+      - name: paslaugos
+        label: Ką galima pertraukti
+        label_singular: Eilutė
+        widget: list
+        required: false
+        hint: "Kiekviena paslauga – atskiroje eilutėje, pvz.: Kėdės. Kol eilučių nėra, šis skyrius svetainėje nerodomas."
+  - name: kainos
+    label: Kainos
+    icon: payments
+    file: src/data/kainos.yml
+    fields:
+      - name: eilutes
+        label: Kainos
+        label_singular: Eilutė
+        widget: list
+        required: false
+        summary: '{{pavadinimas}} – {{kaina}}'
+        hint: Kol eilučių nėra, kainų skyrius svetainėje nerodomas.
+        fields:
+          - { name: pavadinimas, label: Pavadinimas, widget: string, hint: "Pvz.: Kėdės sėdynė." }
+          - { name: kaina, label: Kaina, widget: string, hint: "Pvz.: nuo 25 €." }
+      - { name: pastaba, label: Pastaba po kainomis, widget: text, required: false, hint: "Nebūtina. Pavyzdžiui, ar į kainą įskaičiuotas audinys." }
+  - name: kontaktai
+    label: Kontaktai ir rekvizitai
+    icon: contacts
+    file: src/data/kontaktai.yml
+    description: Tušti laukai svetainėje nerodomi.
+    fields:
+      - { name: veikla, label: Veikla, widget: string, required: false }
+      - { name: vardas, label: Vardas ir pavardė, widget: string, required: false, hint: Svetainėje rodoma skiltyje „Rekvizitai“. Palikus tuščią – nerodoma. }
+      - { name: telefonas, label: Telefonas, widget: string, required: false, hint: "Galima rašyti ir taip: 0 612 34567, ir taip: +370 612 34567." }
+      - { name: epastas, label: El. paštas, widget: string, required: false }
+      - { name: facebook, label: „Facebook“ puslapio nuoroda, widget: string, required: false, hint: "Visas puslapio adresas, pvz.: https://www.facebook.com/…" }
+      - { name: adresas, label: Adresas, widget: string, required: false, hint: Pagal jį veikia ir nuoroda „Rodyti žemėlapyje“. }
+  - name: nustatymai
+    label: Svetainės nustatymai
+    icon: settings
+    file: src/data/nustatymai.yml
+    fields:
+      - { name: aprasas, label: Aprašymas paieškos sistemoms, widget: text, required: false, hint: "Nebūtina. Vienas ar du sakiniai, kuriuos „Google“ gali rodyti po svetainės pavadinimu. Palikus tuščią, imamas pradžios puslapio sakinys." }

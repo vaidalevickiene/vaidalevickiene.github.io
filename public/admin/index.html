@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Turinio valdymas – Minkštų baldų pertraukimas</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style>
+      #kraunasi { position: fixed; inset: 0; display: grid; place-content: center; padding: 1rem; text-align: center; color-scheme: light dark; background: Canvas; color: CanvasText; font: 18px/1.5 system-ui; }
+      #kraunasi .letai { visibility: hidden; animation: rodyti 0s 10s forwards; }
+      @keyframes rodyti { to { visibility: visible; } }
+      body:has(.app-shell) #kraunasi { display: none; }
+      /* CMS langas ir po juo – talpos rodiklio juostelė (rodiklis.js). Jos nesant, CMS užima visą langą */
+      body { margin: 0; }
+      #nc-root { position: fixed; inset: 0; }
+      body:has(#talpos-rodiklis) #nc-root { bottom: 32px; }
+      #talpos-rodiklis {
+        position: fixed; inset: auto 0 0; box-sizing: border-box; height: 32px; padding: 0 16px;
+        display: flex; align-items: center; gap: 8px; border-top: 1px solid #dcd4c6; background: #fff; color: #231d19;
+        font: 600 15px/1 system-ui, sans-serif; text-decoration: none;
+      }
+      #talpos-rodiklis:hover { text-decoration: underline; }
+      #talpos-rodiklis:focus-visible { outline: 3px solid #1e1916; outline-offset: -3px; }
+      #talpos-rodiklis span { display: grid; place-content: center; width: 20px; height: 20px; border: 1px solid #1e1916; color: #1e1916; }
+      #talpos-rodiklis[data-lygis="demesio"] span { border-color: #b8935a; background: #b8935a; color: #1e1916; }
+      #talpos-rodiklis[data-lygis="klaida"] span { border-color: #a3271b; background: #a3271b; color: #fff; }
+      @media (max-width: 48rem), (pointer: coarse) {
+        body:has(#talpos-rodiklis) #nc-root { bottom: 44px; }
+        #talpos-rodiklis { height: 44px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="kraunasi">
+      <p>Kraunamas turinio valdymas…</p>
+      <p class="letai">Kraunasi ilgiau nei įprastai. Patikrinkite interneto ryšį ir atnaujinkite puslapį.</p>
+    </div>
+    <div id="nc-root"></div>
+    <!-- „Sveltia CMS“ laikoma čia pat, kad turinį būtų galima keisti ir sutrikus svetimam serveriui. Failas
+         tikrinamas pagal kontrolinę sumą: šis langas turi teisę keisti repozitoriją, todėl nepatikrintas
+         kodas čia negali atsirasti. Kaip atnaujinti – CLAUDE.md, skyrius „Administravimas“. -->
+    <!-- Dvi bibliotekas, kurių reikia kaskart, CMS siunčiasi iš unpkg.com – čia jų adresai nukreipiami į tokias pat
+         vietines kopijas: be „Immutable“ CMS neskaičiuotų ką tik išsaugotų nuotraukų talpos (ikelimai.js), o
+         „Transliterate“ reikia failų vardams be lietuviškų raidžių -->
+    <script type="importmap">
+      { "imports": {
+        "https://unpkg.com/immutable@5.2.1/dist/immutable.es.js": "/admin/sveltia-cms-5.26.1/immutable-5.2.1/immutable.es.js",
+        "https://unpkg.com/@sindresorhus/transliterate@3.1.0/index.js": "/admin/sveltia-cms-5.26.1/transliterate-3.1.0/index.js"
+      } }
+    </script>
+    <script src="./sveltia-cms-5.26.1/sveltia-cms.js" integrity="sha384-7hfFSCfS/2Qe5QzusSV8Ez7znAchBSTJbBJGc81ttgtzJKbprPZRnuY89o3LsW0p" crossorigin="anonymous"></script>
+    <!-- Sukuriami iš src/scripts/: atsisakymas išsaugoti, kai neužtenka vietos, ir talpos rodiklis -->
+    <script src="./ikelimai.js"></script>
+    <script src="./rodiklis.js"></script>
+  </body>
+</html>
