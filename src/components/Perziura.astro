@@ -1,0 +1,17 @@
+---
+/* Nuotraukų peržiūros langas (src/scripts/perziura.ts). Atidaro nuorodos su data-nuotrauka. */
+---
+<dialog class="perziura" aria-label="Nuotraukų peržiūra">
+  <div class="perziura__virsus">
+    <p aria-live="polite" data-skaitiklis></p>
+    <button class="mygtukas mygtukas--ant-tamsaus mygtukas--maz" type="button" data-uzdaryti>Uždaryti</button>
+  </div>
+  <div class="perziura__foto"><img alt="" data-didele /></div>
+  <div class="perziura__apacia">
+    <button class="mygtukas mygtukas--ant-tamsaus mygtukas--maz" type="button" data-ankstesne>Ankstesnė</button>
+    <button class="mygtukas mygtukas--ant-tamsaus mygtukas--maz" type="button" data-kita>Kita</button>
+  </div>
+</dialog>
+<script>
+  import '../scripts/perziura.ts';
+</script>

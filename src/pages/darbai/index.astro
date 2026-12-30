@@ -1,0 +1,16 @@
+---
+import DarbuSarasas from '../../components/DarbuSarasas.astro';
+import Kontaktai from '../../components/Kontaktai.astro';
+import Maketas from '../../layouts/Maketas.astro';
+import { darbai } from '../../lib/darbai.ts';
+const visi = await darbai();
+---
+<Maketas pavadinimas="Darbai">
+  <div class="talpa puslapio-galva"><h1>Darbai</h1></div>
+  <section class="skyrius skyrius--po-galvos">
+    <div class="talpa">
+      {visi.length > 0 ? <DarbuSarasas darbai={visi} adrese /> : <p class="darbai-tuscia">Darbų nuotraukos bus įkeltos netrukus.</p>}
+    </div>
+  </section>
+  {visi.length === 0 && <Kontaktai />}
+</Maketas>

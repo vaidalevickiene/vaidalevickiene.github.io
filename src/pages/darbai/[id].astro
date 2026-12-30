@@ -1,0 +1,70 @@
+---
+import Nuotrauka from '../../components/Nuotrauka.astro';
+import Palyginimas from '../../components/Palyginimas.astro';
+import Perziura from '../../components/Perziura.astro';
+import Plytele from '../../components/Plytele.astro';
+import Telefonas from '../../components/Telefonas.astro';
+import Maketas from '../../layouts/Maketas.astro';
+import { kiti } from '../../lib/atranka.ts';
+import { darbai, type Darbas } from '../../lib/darbai.ts';
+import { metaiMenuo } from '../../lib/datos.ts';
+import { kontaktai } from '../../lib/duomenys.ts';
+import { bendrinimui, didele } from '../../lib/nuotraukos.ts';
+import { istrauka, pastraipos, tarpai } from '../../lib/tekstas.ts';
+
+export async function getStaticPaths() {
+  const visi = await darbai();
+  return visi.map((d) => ({ params: { id: d.id }, props: { d, kitiDarbai: kiti(visi, d, 4) } }));
+}
+interface Props { d: Darbas; kitiDarbai: Darbas[] }
+const { d, kitiDarbai } = Astro.props;
+const k = kontaktai();
+const { pries } = d;
+const [pirma, ...kitos] = d.nuotraukos;
+const meta = [d.rusis.vardas, d.data && metaiMenuo(d.data)].filter(Boolean).join(', ');
+const alt = (nr: number): string => `${d.pavadinimas}, ${nr} nuotrauka`;
+const nuotraukos = [
+  ...kitos.map((n, i) => ({ n, alt: alt(i + 2) })),
+  ...(pries ? [{ n: pries, alt: `${d.pavadinimas} – prieš pertraukimą` }] : []),
+];
+const DIDELIS = '(max-width: 62rem) 95vw, (max-width: 72rem) 56vw, 38rem';
+const MAZAS = '(max-width: 62rem) 47vw, (max-width: 72rem) 28vw, 19rem';
+---
+<Maketas pavadinimas={d.pavadinimas} aprasas={d.aprasas ? istrauka(d.aprasas) : `${d.pavadinimas}. ${meta}.`} paveikslelis={bendrinimui(pirma)}>
+  <div class="talpa puslapio-galva">
+    <p class="kelias"><a href="/darbai/">Darbai</a> / {d.rusis.vardas}</p>
+    <h1>{tarpai(d.pavadinimas)}</h1>
+    <p class="darbo-meta">{meta}</p>
+    <div class="darbo-tinklas">
+      <div>
+        {pries ? <Palyginimas darbas={{ ...d, pries }} plotis={DIDELIS} perziurai skubi /> : (
+          <a class="pp" href={didele(pirma)} data-nuotrauka><span class="pp__sluoksnis"><Nuotrauka nuotrauka={pirma} alt={alt(1)} plotis={DIDELIS} remelis={4 / 3} didelis skubi /></span></a>
+        )}
+        {nuotraukos.length > 0 && (
+          <ul class="darbo-nuotraukos" aria-label="Kitos šio darbo nuotraukos">
+            {nuotraukos.map((x) => <li><a href={didele(x.n)} data-nuotrauka><Nuotrauka nuotrauka={x.n} alt={x.alt} plotis={MAZAS} remelis={4 / 3} /></a></li>)}
+          </ul>
+        )}
+      </div>
+      <div class="darbo-tekstas">
+        {d.aprasas && <div class="darbo-aprasas">{pastraipos(d.aprasas).map((x) => <p>{tarpai(x)}</p>)}</div>}
+        {k.skambinti && (
+          <div class="kvietimas">
+            <h2>Turite panašų baldą?</h2>
+            <p>Paskambinkite arba atsiųskite jo nuotrauką.</p>
+            <Telefonas numeris={k.telefonas} mygtukas="numeris" />
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+  <section class="skyrius">
+    {kitiDarbai.length > 0 && (
+      <div class="talpa">
+        <div class="skyrius__galva"><h2>Kiti darbai</h2></div>
+        <ul class="darbai darbai--keturi">{kitiDarbai.map((x) => <Plytele darbas={x} keturi />)}</ul>
+      </div>
+    )}
+  </section>
+  <Perziura />
+</Maketas>

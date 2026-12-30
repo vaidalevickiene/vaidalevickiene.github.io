@@ -1,0 +1,127 @@
+/* Tai, ko dizaino etalone (baldai.css) nėra: būsenos be „JavaScript“, peržiūros langas, privatumo, 404 ir būklės
+   puslapiai. Naudojami tie patys kintamieji. baldai.css – etalono kopija, joje nieko nekeisti. */
+
+/* Nuoroda „#kontaktai“ nesustoja po lipnia antrašte */
+html { scroll-padding-top: 5rem; }
+/* Per ilgas žodis darbo pavadinime laužomas, o ne išlenda už ekrano */
+h1, h2, h3, .darbas__vardas, .kainos span, .sagos li { overflow-wrap: break-word; min-width: 0; }
+html:not(.js) .js-only { display: none; }
+[hidden] { display: none !important; }
+/* Trumpame puslapyje poraštė – ekrano apačioje */
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+main { flex: 1 0 auto; width: 100%; }
+.piktogramos { position: absolute; }
+
+.praleisti {
+  position: absolute; left: 1rem; top: -5rem; z-index: 30; padding: 0.7rem 1.1rem;
+  border-radius: var(--r-mygtukas); background: var(--zalvaris); color: var(--juodmedis-tamsus); font-weight: var(--sv-stiprus);
+}
+.praleisti:focus { top: 0.5rem; }
+
+/* Fokuso rėmelis žalvario spalvos nematomas ant žalvario mygtuko, o apkirptuose rėmeliuose – jų išorėje */
+.mygtukas--zalvaris:focus-visible { outline-color: var(--juodmedis); }
+.antraste .mygtukas--zalvaris:focus-visible, .virsus .mygtukas--zalvaris:focus-visible { outline-color: #fff; }
+
+/* Atskirai stovinčios teksto nuorodos: piršto taikinys – ne mažesnis kaip 44 px, eilučių tarpai nesikeičia */
+.poraste a, .kelias a, .rekvizitai dd a { position: relative; }
+.poraste a::after, .kelias a::after, .rekvizitai dd a::after { content: ''; position: absolute; inset: 50% -0.4rem auto; height: 44px; transform: translateY(-50%); }
+.poraste .zenklas::after { content: none; }
+.poraste .zenklas, .antraste .zenklas { min-height: 2.75rem; }
+.poraste__vieta { margin-top: 0.75rem; }
+/* Poraštės nuorodos telefone – dviem eilutėmis, jei netelpa: tarpas toks, kad taikiniai nesidengtų */
+.poraste__nuorodos { row-gap: 1.4rem; }
+
+.meniu a[aria-current='true'] { color: #fff; }
+
+/* Viršus be nuotraukos (dar nėra darbų) – viena skiltis */
+@media (min-width: 62rem) {
+  .virsus__tinklas--viena { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Palyginimas ---------- */
+a.pp { display: block; }
+.pp__sluoksnis { display: block; }
+a.pp:focus-visible, a.pp__sluoksnis:focus-visible, .darbo-nuotraukos a:focus-visible { outline-offset: -5px; }
+/* Slankiklio rankenėlė (nematoma) – per visą aukštį ir sagos pločio: „iOS“ slankiklį stumdo tik už jos */
+.pp__slankiklis { appearance: none; -webkit-appearance: none; background: none; }
+.pp__slankiklis::-webkit-slider-runnable-track { height: 100%; }
+.pp__slankiklis::-webkit-slider-thumb { -webkit-appearance: none; width: 3.25rem; height: 100%; }
+.pp__slankiklis::-moz-range-track { height: 100%; }
+.pp__slankiklis::-moz-range-thumb { width: 3.25rem; height: 100%; border: 0; border-radius: 0; }
+
+/* ---------- Vienas darbas, rekvizitai, tekstas ---------- */
+/* Skiltis neplatėja dėl nelaužomo mygtuko teksto */
+.darbo-tinklas > *, .virsus__tinklas > * { min-width: 0; }
+/* Kvietimo mygtukas su numeriu telefone netelpa į rėmelį pilnais tarpais */
+@media (max-width: 26rem) {
+  .kvietimas { padding: 1.25rem; }
+  .kvietimas .mygtukas { width: 100%; padding-inline: 0.5rem; }
+}
+@media (max-width: 22.49rem) {
+  .kvietimas { padding: 1rem; }
+  .kvietimas .mygtukas { font-size: 0.9375rem; }
+}
+.skyrius--po-galvos { padding-top: 1.5rem; }
+.darbo-nuotraukos a { display: block; height: 100%; }
+.darbo-tekstas { display: grid; gap: 1.75rem; }
+.darbo-aprasas p + p { margin-top: 0.8em; }
+/* Kvietimo antraštė etalone – trečio lygio išvaizdos, bet puslapyje ji antro lygio */
+.kvietimas h2 { font-size: 1.25rem; line-height: 1.2; }
+.rekvizitai { margin-top: 1rem; }
+.rekvizitai__zemelapis { display: inline-block; }
+.tekstas > * { max-width: 40rem; }
+.tekstas > * + * { margin-top: 1rem; }
+.mygtukai { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+/* ---------- Nuotraukų peržiūros langas ---------- */
+html:has(.perziura[open]) { overflow: hidden; }
+.perziura {
+  width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0;
+  background: var(--juodmedis-tamsus); color: #fff;
+}
+.perziura[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.perziura::backdrop { background: var(--juodmedis-tamsus); }
+.perziura__virsus { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.6rem var(--krastas); }
+.perziura__foto { min-height: 0; padding: 0 var(--krastas); touch-action: pan-y pinch-zoom; }
+.perziura__foto img { width: 100%; height: 100%; object-fit: contain; }
+.perziura__apacia { display: flex; justify-content: center; gap: 0.75rem; padding: 0.75rem var(--krastas) 1rem; }
+@media (max-width: 48rem) {
+  .perziura__foto { padding: 0; }
+  .perziura__apacia .mygtukas { flex: 1; }
+}
+/* Gulsčias telefonas: nuotraukai paliekama kuo daugiau vietos */
+@media (max-height: 30rem) {
+  .perziura__virsus, .perziura__apacia { padding-block: 0.25rem; }
+}
+
+/* ---------- Svetainės būklė (/admin/bukle/) ---------- */
+.bukle > * + * { margin-top: 2.5rem; }
+.bukle h2 { font-size: 1.625rem; margin-bottom: 1rem; }
+.bukle__isvada { margin-top: 0.6rem; font-size: 1.25rem; font-weight: var(--sv-stiprus); }
+.bukle__isvada[data-lygis='klaida'], [data-vieta][data-lygis='klaida'] .vieta__busena { color: var(--klaida); }
+.bukle, .bukle__isvada { --klaida: #a3271b; }
+.vieta__busena { margin-bottom: 0.75rem; font-weight: var(--sv-stiprus); }
+.vieta__juosta { display: flex; gap: 2px; height: 1.75rem; border: 1px solid var(--pilka); border-radius: var(--r-mygtukas); overflow: hidden; background: var(--lapas); }
+/* Vos užimta dalis lieka matoma */
+.vieta__dalis { flex: none; min-width: 3px; }
+.vieta__dalis--nuotraukos { background: var(--juodmedis); }
+.vieta__dalis--svetaine { background: var(--zalvaris); }
+.vieta__viso { margin-top: 0.75rem; }
+.vieta__eilutes { margin: 1rem 0 0; border-top: 1px solid var(--linija); }
+.vieta__eilute { display: grid; grid-template-columns: 14rem 7rem minmax(0, 1fr); gap: 0 1rem; align-items: baseline; padding: 0.7rem 0; border-bottom: 1px solid var(--linija); }
+.vieta__eilute dd { margin: 0; font-weight: var(--sv-stiprus); }
+.vieta__eilute .vieta__kiekis { color: var(--pilka); font-weight: 400; }
+.vieta__zyma { display: inline-block; width: 0.85em; height: 0.85em; margin-right: 0.5rem; }
+.bukle__sarasas { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linija); }
+.bukle__eilute { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0 0.75rem; padding: 0.8rem 0; border-bottom: 1px solid var(--linija); }
+.bukle__vardas { font-family: inherit; font-size: 1.0625rem; font-weight: var(--sv-stiprus); line-height: 1.5; }
+.bukle__zenklas { display: grid; place-content: center; width: 2rem; height: 2rem; border: 1px solid var(--linija); border-radius: var(--r-mygtukas); color: var(--pilka); font-weight: 600; line-height: 1; }
+[data-lygis='gerai'] > .bukle__zenklas { border-color: var(--juodmedis); color: var(--juodmedis); }
+[data-lygis='demesio'] > .bukle__zenklas { border-color: var(--zalvaris); background: var(--zalvaris); color: var(--juodmedis-tamsus); }
+[data-lygis='klaida'] > .bukle__zenklas { border-color: var(--klaida); background: var(--klaida); color: #fff; }
+.bukle__techninis summary { padding: 0.65rem 0; font-weight: var(--sv-stiprus); cursor: pointer; }
+.bukle__kada { color: var(--pilka); font-size: 0.9375rem; }
+@media (max-width: 48rem) {
+  .vieta__eilute { grid-template-columns: minmax(0, 1fr) auto; }
+  .vieta__eilute .vieta__kiekis { grid-column: 1 / -1; font-size: 0.9375rem; }
+}

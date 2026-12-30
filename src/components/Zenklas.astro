@@ -1,0 +1,13 @@
+---
+/* Ženklas: saga ir pavadinimas. Antraštėje telefone pavadinimas – dviem eilutėmis. */
+import { PAVADINIMAS } from '../lib/adresas.ts';
+import Piktograma from './Piktograma.astro';
+interface Props { dviemEilutemis?: boolean }
+const { dviemEilutemis = false } = Astro.props;
+const [galas = '', ...pradzia] = PAVADINIMAS.split(' ').reverse();
+---
+{/* Nuorodos vardas prasideda matomu tekstu, o paaiškinimas – paslėptas jo tęsinys */}
+<a class="zenklas" href="/">
+  <Piktograma vardas="saga" class="zenklas__saga" />
+  <span class="zenklas__vardas">{pradzia.reverse().join(' ')} {dviemEilutemis && <br />}{galas}<span class="nematoma"> – į pradžią</span></span>
+</a>

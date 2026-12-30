@@ -1,0 +1,29 @@
+---
+/* „Prieš ir po“: viršutinis sluoksnis („prieš“) nukerpamas ties siūle, kurią stumdo nematomas slankiklis per visą
+   plotą – pirštu, pele ir rodyklėmis (src/scripts/palyginimas.ts). Be „JavaScript“ matoma tik nuotrauka „po“ su žyme.
+   `perziurai` – nuotrauka „po“ yra ir nuoroda į peržiūros langą: pasiekiama klaviatūra, o be „JavaScript“ – ir pele. */
+import type { Darbas } from '../lib/darbai.ts';
+import { didele } from '../lib/nuotraukos.ts';
+import Nuotrauka from './Nuotrauka.astro';
+import Piktograma from './Piktograma.astro';
+interface Props { darbas: Darbas & { pries: NonNullable<Darbas['pries']> }; plotis: string; perziurai?: boolean; skubi?: boolean }
+const { darbas: d, plotis, perziurai = false, skubi = false } = Astro.props;
+const [po] = d.nuotraukos;
+const bendra = { plotis, remelis: 4 / 3, didelis: true, skubi } as const;
+---
+<div class="pp" data-palyginimas>
+  {perziurai ? (
+    <a class="pp__sluoksnis" href={didele(po)} data-nuotrauka><Nuotrauka nuotrauka={po} alt={`${d.pavadinimas} – po pertraukimo`} {...bendra} /></a>
+  ) : (
+    <div class="pp__sluoksnis"><Nuotrauka nuotrauka={po} alt={`${d.pavadinimas} – po pertraukimo`} {...bendra} /></div>
+  )}
+  <div class="pp__sluoksnis pp__sluoksnis--pries js-only"><Nuotrauka nuotrauka={d.pries} alt={`${d.pavadinimas} – prieš pertraukimą`} {...bendra} /></div>
+  <span class="pp__zyme pp__zyme--pries js-only">Prieš</span>
+  <span class="pp__zyme pp__zyme--po">Po</span>
+  <span class="pp__siule js-only"></span>
+  <Piktograma vardas="saga" class="pp__saga js-only" />
+  <input class="pp__slankiklis js-only" type="range" min="0" max="100" value="50" aria-label="Palyginimas prieš ir po: slinkite į kairę arba į dešinę" />
+</div>
+<script>
+  import '../scripts/palyginimas.ts';
+</script>

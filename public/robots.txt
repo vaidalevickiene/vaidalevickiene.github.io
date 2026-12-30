@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://vaidalevickiene.github.io/sitemap-index.xml

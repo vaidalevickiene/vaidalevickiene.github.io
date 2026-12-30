@@ -1,0 +1,19 @@
+---
+/* Telefono numeris: rodomas tas pats numeris, kuris surenkamas paspaudus. Tarpai atpažintame numeryje neskaidomi;
+   neatpažintas rodomas toks, koks įvestas, be nuorodos. Visi numeriai svetainėje dedami tik per šį komponentą.
+
+   `mygtukas` – skambinimo mygtukas: „numeris“ – „Skambinti +370 …“, „trumpas“ – „Skambinti“, „antraste“ – numeris
+   matomas tik nuo planšetės. Numerio surinkti neįmanoma – mygtuko nėra. */
+import Piktograma from './Piktograma.astro';
+import { telefonas } from '../lib/telefonas.ts';
+interface Props { numeris: string; class?: string; mygtukas?: 'numeris' | 'trumpas' | 'antraste' }
+const { numeris, class: klase, mygtukas } = Astro.props;
+const { rodomas, nuoroda } = telefonas(numeris);
+const vientisas = rodomas.replaceAll(' ', '\u00a0');
+---
+{mygtukas ? nuoroda && (
+  <a class:list={['mygtukas', 'mygtukas--zalvaris', mygtukas === 'antraste' && 'mygtukas--maz', klase]} href={nuoroda}>
+    <Piktograma vardas="i-tel" />
+    <span>Skambinti{mygtukas === 'numeris' && ` ${vientisas}`}{mygtukas === 'antraste' && <span class="antraste__tel-numeris"> {vientisas}</span>}</span>
+  </a>
+) : nuoroda ? <a class={klase} href={nuoroda}>{vientisas}</a> : <span class={klase}>{rodomas}</span>}

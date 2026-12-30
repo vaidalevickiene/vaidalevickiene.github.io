@@ -1,0 +1,6 @@
+---
+/* Piktograma iš bendro rinkinio, kuris įrašytas kiekvieno puslapio pabaigoje (Maketas.astro). */
+interface Props { vardas: 'saga' | 'i-tel' | 'i-laiskas' | 'i-fb'; class?: string }
+const { vardas, class: klase } = Astro.props;
+---
+<svg class={klase} viewBox={vardas === 'saga' ? '0 0 40 40' : '0 0 24 24'} aria-hidden="true"><use href={`#${vardas}`} /></svg>

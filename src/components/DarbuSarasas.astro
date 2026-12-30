@@ -1,0 +1,26 @@
+---
+/* Rūšių žymės ir darbų tinklelis. Filtruoja src/scripts/zymes.ts.
+   `kiek` – daugiausia tiek plytelių matoma vienu metu; tada kitos, kurių prireiks pasirinkus rūšį, laukia elemente
+   <template>: jų nuotraukos nesiunčiamos, o be „JavaScript“ jų tiesiog nėra.
+   `adrese` – pasirinkta rūšis įrašoma į adresą („#kedes“). */
+import { plyteles, zymes } from '../lib/atranka.ts';
+import type { Darbas } from '../lib/darbai.ts';
+import Plytele from './Plytele.astro';
+interface Props { darbai: Darbas[]; kiek?: number; adrese?: boolean }
+const { darbai, kiek = Infinity, adrese = false } = Astro.props;
+const rusys = zymes(darbai);
+const { matomos, kitos } = plyteles(darbai, kiek);
+---
+<div data-darbai data-kiek={Number.isFinite(kiek) ? kiek : undefined} data-adrese={adrese ? '' : undefined}>
+  {rusys.length > 0 && (
+    <div class="zymes js-only" role="group" aria-label="Rodyti darbus pagal rūšį">
+      <button type="button" class="zyme" aria-pressed="true" data-zyme="">Visi</button>
+      {rusys.map((r) => <button type="button" class="zyme" aria-pressed="false" data-zyme={r.id}>{r.vardas}</button>)}
+    </div>
+  )}
+  <ul class="darbai">{matomos.map((d) => <Plytele darbas={d} />)}</ul>
+  {kitos.length > 0 && <template data-kitos>{kitos.map((d) => <Plytele darbas={d} />)}</template>}
+</div>
+<script>
+  import '../scripts/zymes.ts';
+</script>

@@ -1,0 +1,21 @@
+---
+import { kontaktai, pradzia } from '../lib/duomenys.ts';
+import { adresas } from '../lib/tekstas.ts';
+import Telefonas from './Telefonas.astro';
+import Zenklas from './Zenklas.astro';
+const k = kontaktai();
+const { vietove } = pradzia();
+---
+<footer class="poraste">
+  <div class="talpa poraste__vidus">
+    <div>
+      <Zenklas />
+      {(vietove || k.telefonas) && <p class="poraste__vieta">{adresas(vietove)}{' '}{k.telefonas && <Telefonas numeris={k.telefonas} />}</p>}
+    </div>
+    <ul class="poraste__nuorodos">
+      <li><a href="/darbai/">Darbai</a></li>
+      {k.yra && <li><a href="/#kontaktai">Kontaktai</a></li>}
+      <li><a href="/privatumas/">Privatumas</a></li>
+    </ul>
+  </div>
+</footer>

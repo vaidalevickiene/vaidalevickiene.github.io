@@ -1,0 +1,37 @@
+---
+/* Kontaktai ir rekvizitai. Tuščio lauko eilutės ar mygtuko nėra. */
+import { kontaktai } from '../lib/duomenys.ts';
+import { adresas } from '../lib/tekstas.ts';
+import Piktograma from './Piktograma.astro';
+import Telefonas from './Telefonas.astro';
+interface Props { akmuo?: boolean }
+const { akmuo = true } = Astro.props;
+const k = kontaktai();
+---
+{k.yra && (
+  <section class:list={['skyrius', akmuo && 'skyrius--akmuo']} id="kontaktai">
+    <div class="talpa kontaktai">
+      <div>
+        <h2>Kontaktai</h2>
+        {k.telefonas && <Telefonas numeris={k.telefonas} class="kontaktai__tel" />}
+        {(k.skambinti || k.epastas || k.facebook) && (
+          <div class="kontaktai__mygtukai">
+            <Telefonas numeris={k.telefonas} mygtukas="trumpas" />
+            {k.epastas && <a class="mygtukas mygtukas--konturas" href={`mailto:${k.epastas}`}><Piktograma vardas="i-laiskas" />Rašyti el. laišką</a>}
+            {k.facebook && <a class="mygtukas mygtukas--konturas" href={k.facebook}><Piktograma vardas="i-fb" />„Facebook“ puslapis</a>}
+          </div>
+        )}
+      </div>
+      <div>
+        <h3>Rekvizitai</h3>
+        <dl class="rekvizitai">
+          {k.veikla && <div><dt>Veikla</dt><dd>{k.veikla}</dd></div>}
+          {k.vardas && <div><dt>Vardas, pavardė</dt><dd>{k.vardas}</dd></div>}
+          {k.telefonas && <div><dt>Telefonas</dt><dd><Telefonas numeris={k.telefonas} /></dd></div>}
+          {k.epastas && <div><dt>El. paštas</dt><dd><a href={`mailto:${k.epastas}`}>{k.epastas}</a></dd></div>}
+          {k.adresas && <div><dt>Adresas</dt><dd>{adresas(k.adresas)}<br /><a class="rekvizitai__zemelapis" href={k.zemelapis}>Rodyti žemėlapyje</a></dd></div>}
+        </dl>
+      </div>
+    </div>
+  </section>
+)}

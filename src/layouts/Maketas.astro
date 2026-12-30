@@ -1,0 +1,88 @@
+---
+import '../styles/sriftai.css';
+import '../styles/baldai.css';
+import '../styles/priedai.css';
+import bodoniLatin from '@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-wght-normal.woff2?url';
+import bodoniExt from '@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-ext-wght-normal.woff2?url';
+import jostLatin from '@fontsource-variable/jost/files/jost-latin-wght-normal.woff2?url';
+import jostExt from '@fontsource-variable/jost/files/jost-latin-ext-wght-normal.woff2?url';
+import Antraste from '../components/Antraste.astro';
+import Poraste from '../components/Poraste.astro';
+import { PAVADINIMAS } from '../lib/adresas.ts';
+import { kontaktai, pradzia, svetainesAprasas } from '../lib/duomenys.ts';
+import { telefonas } from '../lib/telefonas.ts';
+
+interface Props {
+  /** Puslapio pavadinimas; pradžios puslapyje nenurodomas. */
+  pavadinimas?: string | undefined;
+  aprasas?: string | undefined;
+  /** Bendrinimo paveikslėlio adresas (numatytasis – bendras visai svetainei). */
+  paveikslelis?: string | undefined;
+  neindeksuoti?: boolean;
+}
+const { pavadinimas, aprasas, paveikslelis, neindeksuoti = false } = Astro.props;
+const { vietove } = pradzia();
+const title = pavadinimas ? `${pavadinimas} – ${PAVADINIMAS}` : [PAVADINIMAS, vietove].filter(Boolean).join(' – ');
+const description = aprasas || svetainesAprasas();
+const adresas = new URL(Astro.url.pathname, Astro.site).href;
+const vaizdas = new URL(paveikslelis ?? '/bendrinimas.png', Astro.site).href;
+const k = kontaktai();
+const verslas = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: PAVADINIMAS,
+  url: Astro.site?.href,
+  image: new URL('/bendrinimas.png', Astro.site).href,
+  telephone: telefonas(k.telefonas).nuoroda?.slice(4),
+  email: k.epastas || undefined,
+  address: k.adresas || undefined,
+  sameAs: k.facebook ? [k.facebook] : undefined,
+};
+---
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    {[bodoniLatin, bodoniExt, jostLatin, jostExt].map((href) => (
+      <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />
+    ))}
+    {neindeksuoti ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={adresas} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#1e1916" />
+    <meta property="og:site_name" content={PAVADINIMAS} />
+    <meta property="og:locale" content="lt_LT" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pavadinimas ?? title} />
+    {description && <meta property="og:description" content={description} />}
+    {!neindeksuoti && <meta property="og:url" content={adresas} />}
+    <meta property="og:image" content={vaizdas} />
+    {!paveikslelis && <><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /></>}
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(verslas).replace(/</g, '\\u003c')} />
+  </head>
+  <body>
+    <a class="praleisti" href="#turinys">Pereiti prie turinio</a>
+    <Antraste />
+    <main id="turinys">
+      <slot />
+    </main>
+    <Poraste />
+    {/* Bendras piktogramų rinkinys (Piktograma.astro) */}
+    <svg width="0" height="0" class="piktogramos" aria-hidden="true">
+      <symbol id="saga" viewBox="0 0 40 40">
+        <circle cx="20" cy="20" r="19" style="fill:var(--zalvaris)" />
+        <circle cx="20" cy="20" r="13.5" fill="none" stroke-opacity=".3" stroke-width="1.5" style="stroke:var(--juodmedis-tamsus)" />
+        <path d="M15.4 15.4 24.6 24.6M24.6 15.4 15.4 24.6" stroke="#fff" stroke-width="2" stroke-linecap="round" />
+        <g style="fill:var(--juodmedis-tamsus)"><circle cx="15.4" cy="15.4" r="2.5" /><circle cx="24.6" cy="15.4" r="2.5" /><circle cx="15.4" cy="24.6" r="2.5" /><circle cx="24.6" cy="24.6" r="2.5" /></g>
+      </symbol>
+      <symbol id="i-tel" viewBox="0 0 24 24"><path fill="currentColor" d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2Z" /></symbol>
+      <symbol id="i-laiskas" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 6h18v12H3zM3 7l9 6 9-6" /></symbol>
+      <symbol id="i-fb" viewBox="0 0 24 24"><path fill="currentColor" d="M13.5 21v-8h2.7l.4-3.1h-3.1V8c0-.9.3-1.5 1.6-1.5h1.7V3.7c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.1H7.5V13h2.7v8h3.3Z" /></symbol>
+    </svg>
+  </body>
+</html>

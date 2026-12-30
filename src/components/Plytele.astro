@@ -1,0 +1,15 @@
+---
+import { nuotraukuKiekis, type Darbas } from '../lib/darbai.ts';
+import Nuotrauka from './Nuotrauka.astro';
+interface Props { darbas: Darbas; keturi?: boolean }
+const { darbas: d, keturi = false } = Astro.props;
+const PLOTIS = keturi ? '(max-width: 48rem) 45vw, (max-width: 72rem) 22vw, 16rem' : '(max-width: 48rem) 45vw, (max-width: 72rem) 30vw, 21.5rem';
+---
+<li class="darbas" data-rusis={d.rusis.id}>
+  <a class="darbas__nuoroda" href={`/darbai/${d.id}/`}>
+    <span class="darbas__foto"><Nuotrauka nuotrauka={d.nuotraukos[0]} alt="" plotis={PLOTIS} remelis={1} /></span>
+    <span class="darbas__vardas">{d.pavadinimas}</span>
+    <span class="darbas__meta">{d.rusis.vardas}, {nuotraukuKiekis(d)}{'\u00a0'}nuotr.</span>
+  </a>
+  {d.pries && <span class="darbas__zenklas">Prieš ir po</span>}
+</li>

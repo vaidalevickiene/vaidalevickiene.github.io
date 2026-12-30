@@ -1,0 +1,23 @@
+---
+/* Darbo nuotrauka keliais dydžiais, apkerpama iki rėmelio (object-fit: cover). Nuotraukos jau paruoštos –
+   src/lib/apdorojimas.ts. */
+import { MINIATIUROS, adresas, didele, sizes, srcset, type Nuotrauka } from '../lib/nuotraukos.ts';
+interface Props {
+  nuotrauka: Nuotrauka;
+  alt: string;
+  /** Rėmelio plotis įvairiuose ekranuose (atributas sizes). */
+  plotis: string;
+  /** Rėmelio pločio ir aukščio santykis. */
+  remelis: number;
+  /** Dideliam rėmeliui: naršyklė gali rinktis ir didžiausią failą. */
+  didelis?: boolean;
+  /** Pirmame ekrane matoma nuotrauka – įkeliama iškart. */
+  skubi?: boolean;
+}
+const { nuotrauka: n, alt, plotis, remelis, didelis = false, skubi = false } = Astro.props;
+const riba = didelis ? Infinity : Math.max(...MINIATIUROS, ...n.plociai.filter((w) => w < 1000));
+const plociai = n.plociai.filter((w) => w <= riba);
+const src = plociai.length ? adresas(n, plociai.at(-1) as number) : didele(n);
+const ikelimas = skubi ? ({ loading: 'eager', fetchpriority: 'high' } as const) : ({ loading: 'lazy' } as const);
+---
+<img src={src} srcset={srcset(n, plociai)} sizes={sizes(n, remelis, plotis)} width={n.plotis} height={n.aukstis} alt={alt} decoding="async" {...ikelimas} />

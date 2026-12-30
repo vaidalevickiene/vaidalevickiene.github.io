@@ -1,0 +1,18 @@
+---
+import Maketas from '../layouts/Maketas.astro';
+import { kontaktai } from '../lib/duomenys.ts';
+const { epastas } = kontaktai();
+---
+<Maketas pavadinimas="Privatumas" aprasas="Kaip šioje svetainėje tvarkomi lankytojų duomenys.">
+  <div class="talpa puslapio-galva"><h1>Privatumas</h1></div>
+  <section class="skyrius skyrius--po-galvos">
+    <div class="talpa tekstas">
+      <p>Ši svetainė skirta atliktiems darbams parodyti ir kontaktams pateikti. Lankytojų duomenų ji nerenka: registracijos ir užklausos formų joje nėra.</p>
+      <p><strong>Slapukai ir statistika.</strong> Svetainė nenaudoja slapukų, lankytojų sekimo ar statistikos įrankių.</p>
+      <p><strong>Talpinimas.</strong> Svetainė talpinama „GitHub Pages“ paslaugoje. Paslaugos teikėjas (GitHub, Inc.) saugumo tikslais gali fiksuoti lankytojų IP adresus.</p>
+      <p><strong>Nuorodos į kitas svetaines.</strong> „Facebook“ ir žemėlapis atidaromi tik paspaudus nuorodą. Juose galioja tų paslaugų privatumo taisyklės.</p>
+      <p><strong>Nuotraukos.</strong> Darbų nuotraukas svetainėje skelbia pati meistrė.</p>
+      {epastas && <p><strong>Klausimai.</strong> Rašykite el. paštu <a href={`mailto:${epastas}`}>{epastas}</a>.</p>}
+    </div>
+  </section>
+</Maketas>

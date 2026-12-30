@@ -1,0 +1,90 @@
+---
+import DarbuSarasas from '../components/DarbuSarasas.astro';
+import Kontaktai from '../components/Kontaktai.astro';
+import Nuotrauka from '../components/Nuotrauka.astro';
+import Palyginimas from '../components/Palyginimas.astro';
+import Telefonas from '../components/Telefonas.astro';
+import Maketas from '../layouts/Maketas.astro';
+import { PAVADINIMAS } from '../lib/adresas.ts';
+import { ispeti } from '../lib/aplinka.ts';
+import { virsausDarbas } from '../lib/atranka.ts';
+import { darbai } from '../lib/darbai.ts';
+import { kainos, kontaktai, paslaugos, pradzia } from '../lib/duomenys.ts';
+import { adresas, tarpai } from '../lib/tekstas.ts';
+
+const visi = await darbai();
+const p = pradzia();
+const k = kontaktai();
+const sarasas = paslaugos();
+const { eilutes, pastaba } = kainos();
+const virsus = virsausDarbas(visi, p.darbas);
+if (p.darbas && virsus?.id !== p.darbas) ispeti(`pradžios puslapis: viršui pasirinkto darbo „${p.darbas}“ nėra – rodomas kitas`);
+const pries = virsus?.pries;
+const PLOTIS = '(max-width: 62rem) 95vw, (max-width: 72rem) 50vw, 37rem';
+---
+<Maketas>
+  <section class="virsus">
+    <div class:list={['talpa', 'virsus__tinklas', !virsus && 'virsus__tinklas--viena']}>
+      <div>
+        <h1>{PAVADINIMAS}</h1>
+        {(p.sakinys || p.vietove) && (
+          <p class="virsus__ivadas">{tarpai(p.sakinys)}{' '}{p.vietove && <span class="virsus__vieta">{adresas(p.vietove)}</span>}</p>
+        )}
+        {(k.skambinti || visi.length > 0) && (
+          <div class="virsus__mygtukai">
+            <Telefonas numeris={k.telefonas} mygtukas="numeris" />
+            {visi.length > 0 && <a class="mygtukas mygtukas--ant-tamsaus" href="#darbai">Žiūrėti darbus</a>}
+          </div>
+        )}
+      </div>
+      {virsus && (
+        <div>
+          {pries ? (
+            <Fragment>
+              <Palyginimas darbas={{ ...virsus, pries }} plotis={PLOTIS} skubi />
+              <p class="pp-parasas js-only">Patraukite sagą į šoną – pamatysite tą patį baldą prieš ir po.</p>
+            </Fragment>
+          ) : (
+            <a class="pp" href={`/darbai/${virsus.id}/`}>
+              <span class="pp__sluoksnis"><Nuotrauka nuotrauka={virsus.nuotraukos[0]} alt={virsus.pavadinimas} plotis={PLOTIS} remelis={4 / 3} didelis skubi /></span>
+            </a>
+          )}
+        </div>
+      )}
+    </div>
+  </section>
+
+  {visi.length > 0 && (
+    <section class="skyrius" id="darbai">
+      <div class="talpa">
+        <div class="skyrius__galva"><h2>Darbai</h2></div>
+        <DarbuSarasas darbai={visi} kiek={6} />
+        <p class="skyrius__pabaiga"><a class="mygtukas mygtukas--konturas" href="/darbai/">Visi darbai</a></p>
+      </div>
+    </section>
+  )}
+
+  {visi.length > 0 && sarasas.length > 0 && <div class="talpa"><hr class="siule" /></div>}
+
+  {sarasas.length > 0 && (
+    <section class="skyrius" id="paslaugos">
+      <div class="talpa">
+        <div class="skyrius__galva"><h2>Ką galima pertraukti</h2></div>
+        <ul class="sagos">{sarasas.map((x) => <li>{tarpai(x)}</li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  {eilutes.length > 0 && (
+    <section class="skyrius skyrius--akmuo" id="kainos">
+      <div class="talpa">
+        <div class="skyrius__galva"><h2>Kainos</h2></div>
+        <ul class="kainos">{eilutes.map((e) => <li><span>{tarpai(e.pavadinimas)}</span>{' '}<b>{tarpai(e.kaina)}</b></li>)}</ul>
+        {pastaba && <p class="skyrius__pastaba">{tarpai(pastaba)}</p>}
+      </div>
+    </section>
+  )}
+
+  {/* Du akmens spalvos skyriai greta susilietų į vieną */}
+  <Kontaktai akmuo={eilutes.length === 0} />
+</Maketas>

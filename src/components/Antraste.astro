@@ -1,0 +1,23 @@
+---
+import { kontaktai, paslaugos } from '../lib/duomenys.ts';
+import Telefonas from './Telefonas.astro';
+import Zenklas from './Zenklas.astro';
+const k = kontaktai();
+/* Punkto į nerodomą pradžios puslapio skyrių nėra */
+const MENIU = [
+  ['Darbai', '/darbai/'],
+  ...(paslaugos().length ? [['Paslaugos', '/#paslaugos']] : []),
+  ...(k.yra ? [['Kontaktai', '/#kontaktai']] : []),
+] as [string, string][];
+const kelias = Astro.url.pathname;
+const dabar = (adresas: string): 'page' | 'true' | undefined => (kelias === adresas ? 'page' : kelias.startsWith(adresas) ? 'true' : undefined);
+---
+<header class="antraste">
+  <div class="talpa antraste__vidus">
+    <Zenklas dviemEilutemis />
+    <nav class="meniu" aria-label="Pagrindinis meniu">
+      {MENIU.map(([vardas, adresas]) => <a href={adresas} aria-current={dabar(adresas)}>{vardas}</a>)}
+    </nav>
+    <Telefonas numeris={k.telefonas} mygtukas="antraste" />
+  </div>
+</header>

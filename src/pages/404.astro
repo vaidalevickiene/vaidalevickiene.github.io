@@ -1,0 +1,19 @@
+---
+import Telefonas from '../components/Telefonas.astro';
+import Maketas from '../layouts/Maketas.astro';
+import { kontaktai } from '../lib/duomenys.ts';
+const k = kontaktai();
+---
+<Maketas pavadinimas="Tokio puslapio nėra" neindeksuoti>
+  <div class="talpa puslapio-galva">
+    <h1>Tokio puslapio nėra</h1>
+    <p class="darbo-meta">Gali būti, kad nuoroda pasenusi arba adresas įvestas su klaida.</p>
+  </div>
+  <section class="skyrius skyrius--po-galvos">
+    <div class="talpa mygtukai">
+      <a class="mygtukas mygtukas--konturas" href="/">Į pradžią</a>
+      <a class="mygtukas mygtukas--konturas" href="/darbai/">Darbai</a>
+      <Telefonas numeris={k.telefonas} mygtukas="numeris" />
+    </div>
+  </section>
+</Maketas>
