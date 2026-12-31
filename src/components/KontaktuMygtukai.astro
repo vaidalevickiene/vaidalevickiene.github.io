@@ -1,0 +1,17 @@
+---
+/* Mygtukai „Skambinti“, „Rašyti el. laišką“ ir „„Facebook“ puslapis“ – tik tie, kurių kontaktai užpildyti.
+   `skambinti` – ar skambinimo mygtuke rašyti numerį; `tema` – iš anksto užpildyta laiško tema. */
+import { kontaktai } from '../lib/duomenys.ts';
+import Piktograma from './Piktograma.astro';
+import Telefonas from './Telefonas.astro';
+interface Props { skambinti: 'numeris' | 'trumpas'; tema?: string }
+const { skambinti, tema } = Astro.props;
+const k = kontaktai();
+---
+{(k.skambinti || k.epastas || k.facebook) && (
+  <div class="kontaktai__mygtukai">
+    <Telefonas numeris={k.telefonas} mygtukas={skambinti} />
+    {k.epastas && <a class="mygtukas mygtukas--konturas" href={`mailto:${k.epastas}${tema ? `?subject=${encodeURIComponent(tema)}` : ''}`}><Piktograma vardas="i-laiskas" />Rašyti el. laišką</a>}
+    {k.facebook && <a class="mygtukas mygtukas--konturas" href={k.facebook}><Piktograma vardas="i-fb" />„Facebook“ puslapis</a>}
+  </div>
+)}

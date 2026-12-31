@@ -1,6 +1,9 @@
 /* Darbų rūšių žymės (DarbuSarasas.astro). Be „JavaScript“ žymių nėra, o rodomi visi puslapyje įrašyti darbai. */
+import { kiekis } from '../lib/tekstas.ts';
+
 for (const sritis of document.querySelectorAll<HTMLElement>('[data-darbai]')) {
   const tinklas = sritis.querySelector<HTMLElement>('.darbai');
+  const pranesimas = sritis.querySelector<HTMLElement>('[data-rodoma]');
   const mygtukai = [...sritis.querySelectorAll<HTMLButtonElement>('[data-zyme]')];
   if (!tinklas || !mygtukai.length) continue;
 
@@ -12,7 +15,11 @@ for (const sritis of document.querySelectorAll<HTMLElement>('[data-darbai]')) {
 
   const rodyti = (rusis: string): void => {
     for (const m of mygtukai) m.setAttribute('aria-pressed', String(m.dataset['zyme'] === rusis));
-    tinklas.replaceChildren(...plyteles.filter((p) => !rusis || p.dataset['rusis'] === rusis).slice(0, kiek));
+    const rodomos = plyteles.filter((p) => !rusis || p.dataset['rusis'] === rusis).slice(0, kiek);
+    tinklas.replaceChildren(...rodomos);
+    // Ekrano skaitytuvui; su rūšies vardu – kad būtų perskaityta ir tada, kai kiekis sutampa
+    const vardas = mygtukai.find((m) => m.dataset['zyme'] === rusis)?.textContent ?? '';
+    if (pranesimas) pranesimas.textContent = `${vardas}. Rodoma: ${kiekis(rodomos.length, 'darbas', 'darbai', 'darbų')}`;
   };
   const isAdreso = (): string => {
     const rusis = decodeURIComponent(location.hash.slice(1));
@@ -28,13 +35,7 @@ for (const sritis of document.querySelectorAll<HTMLElement>('[data-darbai]')) {
     });
   }
   if (adrese) {
-    const pagalAdresa = (): void => {
-      rodyti(isAdreso());
-      // Telefone žymių juosta slenka į šoną – pasirinktoji turi būti matoma
-      const m = mygtukai.find((x) => x.dataset['zyme'] === isAdreso());
-      if (m?.parentElement) m.parentElement.scrollLeft += m.getBoundingClientRect().left - (m.parentElement.clientWidth - m.offsetWidth) / 2;
-    };
-    if (isAdreso()) pagalAdresa();
-    window.addEventListener('hashchange', pagalAdresa);
+    if (isAdreso()) rodyti(isAdreso());
+    window.addEventListener('hashchange', () => rodyti(isAdreso()));
   }
 }

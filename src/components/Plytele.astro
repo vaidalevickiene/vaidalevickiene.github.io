@@ -1,9 +1,15 @@
 ---
 import { nuotraukuKiekis, type Darbas } from '../lib/darbai.ts';
 import Nuotrauka from './Nuotrauka.astro';
-interface Props { darbas: Darbas; keturi?: boolean }
-const { darbas: d, keturi = false } = Astro.props;
-const PLOTIS = keturi ? '(max-width: 48rem) 45vw, (max-width: 72rem) 22vw, 16rem' : '(max-width: 48rem) 45vw, (max-width: 72rem) 30vw, 21.5rem';
+interface Props {
+  darbas: Darbas;
+  /** Kiek plytelių eilutėje nuo planšetės; telefone – dvi. */
+  stulpeliai?: 2 | 3 | 4;
+  /** Vienintelė plytelė: telefone – per visą plotį. */
+  vienas?: boolean;
+}
+const { darbas: d, stulpeliai = 3, vienas = false } = Astro.props;
+const PLOTIS = `(max-width: 48rem) ${vienas ? 92 : 45}vw, (max-width: 72rem) ${{ 2: '46vw, 33rem', 3: '30vw, 21.5rem', 4: '22vw, 16rem' }[stulpeliai]}`;
 ---
 <li class="darbas" data-rusis={d.rusis.id}>
   <a class="darbas__nuoroda" href={`/darbai/${d.id}/`}>

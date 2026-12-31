@@ -10,6 +10,9 @@ interface Props { darbai: Darbas[]; kiek?: number; adrese?: boolean }
 const { darbai, kiek = Infinity, adrese = false } = Astro.props;
 const rusys = zymes(darbai);
 const { matomos, kitos } = plyteles(darbai, kiek);
+// Vienas ar du darbai – platesnėmis plytelėmis, kad neliktų tuščio stulpelio
+const vienas = darbai.length === 1;
+const stulpeliai = darbai.length <= 2 ? 2 : 3;
 ---
 <div data-darbai data-kiek={Number.isFinite(kiek) ? kiek : undefined} data-adrese={adrese ? '' : undefined}>
   {rusys.length > 0 && (
@@ -18,7 +21,8 @@ const { matomos, kitos } = plyteles(darbai, kiek);
       {rusys.map((r) => <button type="button" class="zyme" aria-pressed="false" data-zyme={r.id}>{r.vardas}</button>)}
     </div>
   )}
-  <ul class="darbai">{matomos.map((d) => <Plytele darbas={d} />)}</ul>
+  {rusys.length > 0 && <p class="nematoma" aria-live="polite" data-rodoma></p>}
+  <ul class:list={['darbai', stulpeliai === 2 && 'darbai--keli', vienas && 'darbai--vienas']}>{matomos.map((d) => <Plytele darbas={d} stulpeliai={stulpeliai} vienas={vienas} />)}</ul>
   {kitos.length > 0 && <template data-kitos>{kitos.map((d) => <Plytele darbas={d} />)}</template>}
 </div>
 <script>

@@ -1,9 +1,9 @@
 ---
+import KontaktuMygtukai from '../../components/KontaktuMygtukai.astro';
 import Nuotrauka from '../../components/Nuotrauka.astro';
 import Palyginimas from '../../components/Palyginimas.astro';
 import Perziura from '../../components/Perziura.astro';
 import Plytele from '../../components/Plytele.astro';
-import Telefonas from '../../components/Telefonas.astro';
 import Maketas from '../../layouts/Maketas.astro';
 import { kiti } from '../../lib/atranka.ts';
 import { darbai, type Darbas } from '../../lib/darbai.ts';
@@ -19,6 +19,8 @@ export async function getStaticPaths() {
 interface Props { d: Darbas; kitiDarbai: Darbas[] }
 const { d, kitiDarbai } = Astro.props;
 const k = kontaktai();
+const rasyti = Boolean(k.epastas || k.facebook);
+const kvietimas = k.skambinti && rasyti ? 'Paskambinkite arba atsiųskite jo nuotrauką.' : k.skambinti ? 'Paskambinkite – aptarsime.' : rasyti && 'Atsiųskite jo nuotrauką.';
 const { pries } = d;
 const [pirma, ...kitos] = d.nuotraukos;
 const meta = [d.rusis.vardas, d.data && metaiMenuo(d.data)].filter(Boolean).join(', ');
@@ -48,11 +50,11 @@ const MAZAS = '(max-width: 62rem) 47vw, (max-width: 72rem) 28vw, 19rem';
       </div>
       <div class="darbo-tekstas">
         {d.aprasas && <div class="darbo-aprasas">{pastraipos(d.aprasas).map((x) => <p>{tarpai(x)}</p>)}</div>}
-        {k.skambinti && (
+        {kvietimas && (
           <div class="kvietimas">
             <h2>Turite panašų baldą?</h2>
-            <p>Paskambinkite arba atsiųskite jo nuotrauką.</p>
-            <Telefonas numeris={k.telefonas} mygtukas="numeris" />
+            <p>{tarpai(kvietimas)}</p>
+            <KontaktuMygtukai skambinti="numeris" tema={`Dėl darbo: ${d.pavadinimas}`} />
           </div>
         )}
       </div>
@@ -62,9 +64,13 @@ const MAZAS = '(max-width: 62rem) 47vw, (max-width: 72rem) 28vw, 19rem';
     {kitiDarbai.length > 0 && (
       <div class="talpa">
         <div class="skyrius__galva"><h2>Kiti darbai</h2></div>
-        <ul class="darbai darbai--keturi">{kitiDarbai.map((x) => <Plytele darbas={x} keturi />)}</ul>
+        <ul class="darbai darbai--keturi">{kitiDarbai.map((x) => <Plytele darbas={x} stulpeliai={4} />)}</ul>
+        <p class="skyrius__pabaiga"><a class="mygtukas mygtukas--konturas" href="/darbai/">Visi darbai</a></p>
       </div>
     )}
   </section>
   <Perziura />
+  <script>
+    import '../../scripts/skiltis.ts';
+  </script>
 </Maketas>
