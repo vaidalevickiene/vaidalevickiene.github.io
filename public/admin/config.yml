@@ -125,7 +125,7 @@ singletons:
     file: src/data/paslaugos.yml
     fields:
       - name: paslaugos
-        label: Ką galima pertraukti
+        label: Ką pertraukiame
         label_singular: Eilutė
         widget: list
         required: false

@@ -21,6 +21,14 @@ export function zymes(darbai: readonly Atrenkamas[]): Rusis[] {
   return esamos.length > 1 ? esamos : [];
 }
 
+/** Darbų puslapio aprašymas paieškai: „Atlikti darbai prieš ir po: sofos ir kampai, foteliai. Žiaukos“. „Kita“ –
+    ne baldo pavadinimas, todėl neminima. */
+export function darbuAprasas(darbai: readonly Atrenkamas[], vietove: string): string {
+  const rusys = RUSYS.filter((r) => r.id !== 'kita' && darbai.some((d) => d.rusis.id === r.id)).map((r) => r.vardas.toLowerCase());
+  const pradzia = darbai.some((d) => d.pries) ? 'Atlikti darbai prieš ir po' : 'Atlikti darbai';
+  return `${[pradzia, rusys.join(', ')].filter(Boolean).join(': ')}. ${vietove}`.trim();
+}
+
 /** Pradžios plytelės: `matomos` – naujausi darbai, `kitos` – kurių prireiks pasirinkus rūšies žymę. */
 export function plyteles<T extends Atrenkamas>(darbai: readonly T[], kiek: number): { matomos: T[]; kitos: T[] } {
   const matomos = darbai.slice(0, kiek);

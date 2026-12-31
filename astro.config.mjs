@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
@@ -12,6 +12,11 @@ import { dabartinisIrasas, papildytiBusena } from './src/lib/talpa.ts';
 
 // Lankytojai naudoja ir senesnius telefonus
 const NARSYKLES = ['chrome100', 'edge100', 'firefox100', 'safari15', 'ios15'];
+
+const ISVESTIS = BANDYMAS ? `./.bandymai/${BANDYMAS}` : './dist';
+/** Į svetainės žemėlapį – tik indeksuojami puslapiai: be būklės ir, kol darbų nėra, be /darbai/. Žemėlapis
+    sudaromas jau sukūrus puslapius, todėl sprendžiama iš jų pačių. */
+const indeksuojamas = (adresas) => !/<meta name="robots" content="noindex"/.test(readFileSync(path.join(ISVESTIS, decodeURI(new URL(adresas).pathname), 'index.html'), 'utf8'));
 
 /** Pabaigoje – iš podėlio išmetamos nebenaudojamos nuotraukos ir suskaičiuojama, kiek vietos užima svetainė
     (admin/busena.json). Turi būti paskutinė: skaičiuojamas galutinis dist/. Ar telpa, sprendžia ne kūrimas, o
@@ -39,8 +44,8 @@ export default defineConfig({
   trailingSlash: 'always',
   build: { format: 'directory' },
   cacheDir: `./${PODELIS}`,
-  ...(BANDYMAS ? { outDir: `./.bandymai/${BANDYMAS}` } : {}),
-  integrations: [sitemap({ filter: (adresas) => !adresas.includes('/admin/') }), svetainesTalpa()],
+  outDir: ISVESTIS,
+  integrations: [sitemap({ filter: indeksuojamas }), svetainesTalpa()],
   devToolbar: { enabled: false },
   vite: {
     build: { target: NARSYKLES, cssTarget: NARSYKLES },

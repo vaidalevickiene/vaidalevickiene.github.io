@@ -47,7 +47,9 @@ for (const [f, h] of turinys) {
 const zemelapis = failai.filter((f) => /sitemap-\d+\.xml$/.test(f)).flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]));
 for (const a of zemelapis) {
   patikrinta++;
-  if (!rasti(new URL(a).pathname)) klaidos.add(`sitemap: nėra puslapio ${a}`);
+  const f = rasti(new URL(a).pathname);
+  if (!f) klaidos.add(`sitemap: nėra puslapio ${a}`);
+  else if (/<meta name="robots" content="noindex"/.test(turinys.get(f) ?? '')) klaidos.add(`sitemap: neindeksuojamas puslapis ${a}`);
   if (a.includes('/admin')) klaidos.add(`sitemap: neturi būti ${a}`);
 }
 for (const k of klaidos) console.error(k);

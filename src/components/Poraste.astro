@@ -1,10 +1,13 @@
 ---
 import { kontaktai, pradzia } from '../lib/duomenys.ts';
+import { meniu } from '../lib/meniu.ts';
 import { adresas } from '../lib/tekstas.ts';
 import Telefonas from './Telefonas.astro';
 import Zenklas from './Zenklas.astro';
 const k = kontaktai();
 const { vietove } = pradzia();
+/* Telefone ir planšetėje meniu nėra – visi jo punktai yra čia */
+const punktai = [...(await meniu()), ['Privatumas', '/privatumas/']];
 ---
 <footer class="poraste">
   <div class="talpa poraste__vidus">
@@ -13,9 +16,7 @@ const { vietove } = pradzia();
       {(vietove || k.telefonas) && <p class="poraste__vieta">{adresas(vietove)}{' '}{k.telefonas && <Telefonas numeris={k.telefonas} />}</p>}
     </div>
     <ul class="poraste__nuorodos">
-      <li><a href="/darbai/">Darbai</a></li>
-      {k.yra && <li><a href="/#kontaktai">Kontaktai</a></li>}
-      <li><a href="/privatumas/">Privatumas</a></li>
+      {punktai.map(([vardas, kelias]) => <li><a href={kelias}>{vardas}</a></li>)}
     </ul>
   </div>
 </footer>

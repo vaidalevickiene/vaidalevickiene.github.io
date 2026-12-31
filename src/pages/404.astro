@@ -1,8 +1,10 @@
 ---
 import Telefonas from '../components/Telefonas.astro';
 import Maketas from '../layouts/Maketas.astro';
+import { darbai } from '../lib/darbai.ts';
 import { kontaktai } from '../lib/duomenys.ts';
 const k = kontaktai();
+const yraDarbu = (await darbai()).length > 0;
 ---
 <Maketas pavadinimas="Tokio puslapio nėra" neindeksuoti>
   <div class="talpa puslapio-galva">
@@ -12,7 +14,7 @@ const k = kontaktai();
   <section class="skyrius skyrius--po-galvos">
     <div class="talpa mygtukai">
       <a class="mygtukas mygtukas--konturas" href="/">Į pradžią</a>
-      <a class="mygtukas mygtukas--konturas" href="/darbai/">Darbai</a>
+      {yraDarbu && <a class="mygtukas mygtukas--konturas" href="/darbai/">Darbai</a>}
       <Telefonas numeris={k.telefonas} mygtukas="numeris" />
     </div>
   </section>
