@@ -13,6 +13,7 @@ import { TELEFONO } from './bandomasis-turinys.mjs';
 sharp.cache(false);
 const K = mkdtempSync(path.join(tmpdir(), 'bp-nuotraukos-'));
 process.env.BP_BANDYMAS = 'nuotraukos';
+delete process.env.GITHUB_ACTIONS; // įspėjimai tikrinami paprastu pavidalu; „Actions“ pavidalas – atskirai
 const { NUOTRAUKU_PODELIS, paruosti } = await import('../src/lib/apdorojimas.ts');
 rmSync(NUOTRAUKU_PODELIS, { recursive: true, force: true });
 after(() => { for (const k of [K, path.dirname(NUOTRAUKU_PODELIS)]) rmSync(k, { recursive: true, force: true }); });
@@ -97,4 +98,12 @@ test('sugadinta, nukirsta ar dingusi nuotrauka – įspėjimas, o ne klaida ar s
   assert.equal(ispejimai.callCount(), 4);
   assert.match(String(ispejimai.calls[0]?.arguments[0]), /^\[turinys\] nukirsta\.jpg: nuotraukos nepavyko perskaityti – ji nerodoma/);
   assert.equal(readdirSync(NUOTRAUKU_PODELIS).length, pries, 'iš sugadintos nuotraukos nesukuriama nieko');
+});
+
+test('„Actions“ lange įspėjimas virsta geltonu pranešimu', async (t) => {
+  const ispejimai = t.mock.method(console, 'warn', () => undefined).mock;
+  process.env.GITHUB_ACTIONS = 'true';
+  t.after(() => { delete process.env.GITHUB_ACTIONS; });
+  assert.equal(await paruosti(path.join(K, 'kita.jpg'), 'kita.jpg', DIDESNES, true), undefined);
+  assert.match(String(ispejimai.calls[0]?.arguments[0]), /^::warning title=Turinys::kita\.jpg: /);
 });

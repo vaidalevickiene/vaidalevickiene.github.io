@@ -70,6 +70,7 @@ tests/            *.test.ts – vienetų testai, *.ekranai.ts – „Playwright�
 
 - `npm test` vykdomas ir „Actions“ prieš kiekvieną publikavimą: nepraėjus – nepublikuojama. Todėl testai negali priklausyti nuo to, ką galima pakeisti per `/admin` (`src/darbai`, `src/data`), nuo šios dienos ir nuo tinklo. Turinį imti iš `tests/bandomasis-turinys.mjs`.
 - Jei po kodo pakeitimo testai nepraėjo, stovi ir užsakovės publikavimas – taisyti iškart.
+- „Actions“ aplinka skiriasi nuo kompiuterio (`GITHUB_ACTIONS`, `CI`, „Linux“). Prieš siunčiant pakeistus testus paleisti ir `GITHUB_ACTIONS=true CI=true npm test`.
 - Ekranų testai „Actions“ nevykdomi – juos paleisti vietoje. Kiti turinio variantai – `/be-darbu/`, `/pasirinktas/`, `/be-pries/` (`tests/serveris.mjs`).
 - Bandomasis kūrimas valdomas kintamaisiais `BP_TURINYS` (turinio katalogas) ir `BP_BANDYMAS` (vardas; rezultatas – `.bandymai/<vardas>`, savas nuotraukų podėlis).
 - Testuose – tik piešiniai, ne tikros nuotraukos.
