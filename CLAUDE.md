@@ -24,15 +24,17 @@ src/darbai/       darbai: <data-pavadinimas>/index.yml ir nuotraukos šalia (kur
 src/data/         vieno failo skiltys: pradzia, paslaugos, kainos, kontaktai, nustatymai
 src/lib/          logika. atranka – kurie darbai kur rodomi; darbai – jų skaitymas; duomenys – kitų skilčių skaitymas;
                   nuotraukos – dydžiai; apdorojimas – kopijų kūrimas; bukle, talpa, github – vieta ir publikavimo
-                  būsena; telefonas, tekstas, datos – pavidalai; aplinka – ką kurti (tikrą ar bandomąjį turinį)
-src/scripts/      naršyklės skriptai: palyginimas, zymes, perziura – lankytojui; bukle – būklės puslapiui; rodiklis ir
+                  būsena; telefonas, tekstas, datos – pavidalai; aplinka – ką kurti (tikrą ar bandomąjį turinį);
+                  meniu – meniu ir poraštės punktai
+src/components/   puslapių dalys; KontaktuMygtukai – skambinti, laiškas, „Facebook“ (kontaktų blokui ir darbo kvietimui)
+src/scripts/      naršyklės skriptai: palyginimas, zymes, perziura, skiltis – lankytojui; bukle – būklės puslapiui; rodiklis ir
                   ikelimai – administravimo langui (/admin/rodiklis.js, /admin/ikelimai.js)
 src/pages/nuotraukos/   publikuoja apdorotas nuotraukas; src/pages/admin/ – būklės puslapis, busena.json, lango skriptai
 src/styles/       baldai.css – dizaino etalono kopija; priedai.css – tai, ko etalone nėra; sriftai.css
 public/admin/     „Sveltia CMS“ langas, jo nustatymai ir pati CMS (sveltia-cms-<versija>/)
 scripts/          talpos saugiklis ir nuorodų patikra
 tests/            *.test.ts – vienetų testai, *.ekranai.ts – „Playwright“; bandomasis-turinys.mjs – turinio variantai,
-                  pavyzdziai/ – piešiniai ir išgalvoti darbai
+                  pavyzdziai/ – piešiniai ir išgalvoti darbai; kontrastas.ts – kontrasto matavimas puslapyje
 .github/workflows/deploy.yml   testai, kūrimas, ar telpa, publikavimas
 ```
 
@@ -43,6 +45,8 @@ tests/            *.test.ts – vienetų testai, *.ekranai.ts – „Playwright�
 - Turinys – ne „Astro“ turinio kolekcijos, o tiesiai skaitomi YAML failai: kolekcijoms sugadinta nuotrauka sustabdytų kūrimą. Todėl katalogo `src/content` nėra.
 - Darbo adresas – jo katalogo vardas `YYYY-MM-DD-pavadinimas`; jis nustatomas sukūrus ir vėliau nekeičiamas, net pakeitus pavadinimą ar datą. Rodoma ir rikiuojama data – laukas `data`; jo nesant – data iš katalogo vardo.
 - Rūšys – `RUSYS` (`atranka.ts`); jų `id` yra ir adrese (`/darbai/#kedes`), todėl nekeičiamas.
+- Meniu ir poraštės punktai – tik iš `meniu()` (`meniu.ts`); poraštė prideda „Privatumas“. Paslaugų skyriaus vardas – `PASLAUGU_SKYRIUS`; taip pat vadinamas ir jo sąrašas `config.yml`.
+- Kol darbų nėra, į `/darbai/` niekas neveda, puslapis pažymėtas `noindex`, o svetainės žemėlapyje jo nėra; įkėlus pirmą darbą viskas atsiranda savaime. Žemėlapis (`astro.config.mjs`) praleidžia kiekvieną puslapį su `noindex`.
 - Tuščia skiltis ar laukas nerodomi: nei skyrius, nei meniu punktas, nei eilutė. Rūšies žymė rodoma tik esant tos rūšies darbų, o jei visi vienos rūšies – žymių nėra.
 - Telefonas rodomas taip, kaip surenkamas – „+370 676 64269“, kad ir kaip įvestas (`telefonas.ts`), ir dedamas tik per `Telefonas.astro`. Skaitmenys – niekada antraščių šriftu.
 - Kabutės lietuviškos: „…“. Neskaidomus tarpus deda `tarpai()` iš `tekstas.ts`.
@@ -60,8 +64,14 @@ tests/            *.test.ts – vienetų testai, *.ekranai.ts – „Playwright�
 - `src/styles/baldai.css` – dizaino etalono kopija, jos nekeisti. Papildymai – `priedai.css`, tais pačiais kintamaisiais.
 - Trys pakopos: telefonas (iki 48rem), planšetė stačiai (iki 62rem), kompiuteris. Tikrinama nuo 320 px: niekas neišlenda, antraščių žodžiai nelaužomi, telefono numeris vienoje eilutėje, liečiami valdikliai – ne mažesni kaip 44 px (teksto nuorodoms – `::after`).
 - Darbas viršuje: pasirinktas per `/admin`; kitaip naujausias su „prieš“; kitaip naujausias; darbų nėra – viršus be nuotraukos (`virsausDarbas`).
-- Palyginimas – nematomas `<input type="range">` per visą rėmelį: todėl veikia ir pirštas, ir pelė, ir rodyklės. Vieno darbo puslapyje nuotrauka „po“ dar ir nuoroda į peržiūros langą; ji pasiekiama klaviatūra.
-- Pradžioje – 6 naujausi darbai. Kitos plytelės, kurių gali prireikti paspaudus žymę, laukia `<template data-kitos>`: jų nuotraukos nesiunčiamos.
+- Palyginimas – nematomas `<input type="range">` per visą rėmelį. Pele tempiama iš bet kurios vietos; pirštu (`pointer: coarse`) – tik už sagos: slankiklis liečiamas tik per savo rankenėlę, todėl braukiant per nuotrauką puslapis slenka, o skirtukas nejuda. Rodyklės stumia po 5 % (`palyginimas.ts`; ne `step`, kad tempiama būtų tolygiai). Žymos „Prieš“ ir „Po“ kerpamos su savo puse.
+- Vieno darbo puslapyje nuotrauka „po“ dar ir nuoroda į peržiūros langą: pirštu bakstelima nuotrauka, pele – „Padidinti“ (tos pačios nuorodos dalis, todėl klaviatūrai antro sustojimo nėra). Pradžioje bakstelėjimas nieko nedaro, o į darbą veda nuoroda po palyginimu.
+- Peržiūros langas – atskiras naršyklės istorijos įrašas (`perziura.ts`): „Atgal“ jį uždaro, uždarius kitaip įrašas atsukamas. Uždarius puslapis lieka ties paskutine žiūrėta nuotrauka.
+- Pradžioje – 6 naujausi darbai (`KIEK`), „Visi darbai“ – tik kai jų daugiau. Vienintelis darbas rodomas viršuje, todėl skyriaus „Darbai“ tada nėra. Vienas ar du darbai sąraše – dviejų stulpelių tinklelis (`darbai--keli`).
+- Kitos plytelės, kurių gali prireikti paspaudus žymę, laukia `<template data-kitos>`: jų nuotraukos nesiunčiamos.
+- Fokuso rėmelio spalva – `--fokusas` (`priedai.css`): šviesiame fone tamsusis žalvaris, tamsiame – žalvaris. Naujai tamsiai vietai nurodyti ją atskirai.
+- Vieno darbo puslapio dešinė skiltis kompiuteryje limpa; netelpanti į langą – apačia (`skiltis.ts` stiliams praneša jos aukštį).
+- 62–70rem lange antraštės mygtukas – be numerio: su keturiais meniu punktais jis netilptų.
 - Be „JavaScript“: vietoj palyginimo – nuotrauka „po“ su žyme, žymių nėra, nuotraukos atsidaro kaip paprastos nuorodos. Kas be jo neveikia, žymima klase `js-only`.
 - Viešuose puslapiuose – jokių išorinių užklausų, slapukų ir naršyklės saugyklos, todėl slapukų pranešimo nėra (tikrina `isvaizda.ekranai.ts`). Pridėjus ką nors iš kitur, pirmiausia spręsti dėl `/privatumas/`.
 - „Astro“ praleidžia tarpus tarp eilutėmis atskirtų elementų; kur tarpas svarbus – `{' '}` arba viena eilutė.
@@ -71,7 +81,9 @@ tests/            *.test.ts – vienetų testai, *.ekranai.ts – „Playwright�
 - `npm test` vykdomas ir „Actions“ prieš kiekvieną publikavimą: nepraėjus – nepublikuojama. Todėl testai negali priklausyti nuo to, ką galima pakeisti per `/admin` (`src/darbai`, `src/data`), nuo šios dienos ir nuo tinklo. Turinį imti iš `tests/bandomasis-turinys.mjs`.
 - Jei po kodo pakeitimo testai nepraėjo, stovi ir užsakovės publikavimas – taisyti iškart.
 - „Actions“ aplinka skiriasi nuo kompiuterio (`GITHUB_ACTIONS`, `CI`, „Linux“). Prieš siunčiant pakeistus testus paleisti ir `GITHUB_ACTIONS=true CI=true npm test`.
-- Ekranų testai „Actions“ nevykdomi – juos paleisti vietoje. Kiti turinio variantai – `/be-darbu/`, `/pasirinktas/`, `/be-pries/` (`tests/serveris.mjs`).
+- Ekranų testai „Actions“ nevykdomi – juos paleisti vietoje. Kiti turinio variantai (`tests/serveris.mjs`; aprašyti `bandomasis-turinys.mjs`) – `/be-darbu/`, `/vienas/`, `/vienas-be-pries/`, `/be-pries/` (du darbai), `/trys/`, `/pasirinktas/` (devyni ir kainos); kiekvieno – pradžia, `darbai/` ir naujausias darbas `darbas/`.
+- Kontrastas (tekstas 4,5:1, valdiklių ribos ir fokusas 3:1), antraščių lygiai, tuščia juosta virš poraštės ir išlindimas už ekrano matuojami visuose puslapiuose (`isvaizda.ekranai.ts`).
+- Tikrą braukimą pirštu „Playwright“ leidžia imituoti tik „Chromium“. „WebKit“ tikrinama, kas yra po pirštu ir bakstelėjimas; pakeitus palyginimą – išbandyti ir tikru „iPhone“.
 - Bandomasis kūrimas valdomas kintamaisiais `BP_TURINYS` (turinio katalogas) ir `BP_BANDYMAS` (vardas; rezultatas – `.bandymai/<vardas>`, savas nuotraukų podėlis).
 - Testuose – tik piešiniai, ne tikros nuotraukos.
 

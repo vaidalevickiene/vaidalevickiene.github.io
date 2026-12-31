@@ -1,7 +1,7 @@
 /* Kuris darbas rodomas viršuje, kokios žymės, plytelės ir „Kiti darbai“ */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { RUSYS, kiti, plyteles, virsausDarbas, zymes, type Rusis } from '../src/lib/atranka.ts';
+import { RUSYS, darbuAprasas, kiti, plyteles, virsausDarbas, zymes, type Rusis } from '../src/lib/atranka.ts';
 
 const [SOFOS, FOTELIAI, KEDES, KITA] = RUSYS;
 interface D { id: string; rusis: Rusis; pries?: string }
@@ -39,4 +39,10 @@ test('„Kiti darbai“: tos pačios rūšies pirmi, savęs nėra', () => {
   assert.equal(idai(kiti(darbai, darbai[3] as D, 4)), 'bfac');
   assert.equal(idai(kiti(darbai, darbai[5] as D, 4)), 'abce');
   assert.deepEqual(kiti([d('a')], d('a'), 4), []);
+});
+
+test('darbų puslapio aprašymas paieškai: esamos rūšys be „Kita“, „prieš ir po“ – tik kai tokių darbų yra', () => {
+  assert.equal(darbuAprasas([d('a', KEDES, true), d('b', KITA), d('c', SOFOS)], 'Žiaukos, Klaipėdos r.'), 'Atlikti darbai prieš ir po: sofos ir kampai, kėdės. Žiaukos, Klaipėdos r.');
+  assert.equal(darbuAprasas([d('a', FOTELIAI)], ''), 'Atlikti darbai: foteliai.');
+  assert.equal(darbuAprasas([d('a', KITA)], 'Žiaukos'), 'Atlikti darbai. Žiaukos');
 });

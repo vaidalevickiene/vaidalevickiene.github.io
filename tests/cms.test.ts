@@ -8,6 +8,7 @@ import YAML from 'yaml';
 import { SVETAINE, domenoVardas } from '../src/lib/adresas.ts';
 import { RUSYS } from '../src/lib/atranka.ts';
 import { REPOZITORIJA } from '../src/lib/github.ts';
+import { PASLAUGU_SKYRIUS } from '../src/lib/meniu.ts';
 
 const ADMIN = 'public/admin';
 const html = readFileSync(path.join(ADMIN, 'index.html'), 'utf8');
@@ -44,7 +45,7 @@ test('vietinės bibliotekų kopijos – tų versijų, kurių prašo CMS', () => 
   }
 });
 
-interface Laukas { name: string; widget: string; options?: string[]; required?: boolean; hint?: string; fields?: Laukas[] }
+interface Laukas { name: string; label: string; widget: string; options?: string[]; required?: boolean; hint?: string; fields?: Laukas[] }
 interface Skiltis { name: string; file?: string; folder?: string; fields: Laukas[] }
 const k = YAML.parse(readFileSync(path.join(ADMIN, 'config.yml'), 'utf8')) as {
   backend: { repo: string }; site_url: string; collections: [Skiltis]; singletons: Skiltis[];
@@ -69,6 +70,10 @@ test('/admin laukai – tie, kuriuos skaito svetainė', () => {
     const failoSchema = kode('src/lib/duomenys.ts', `data/${s.name}.yml`);
     for (const l of laukai(s)) assert.match(failoSchema, new RegExp(`\\b${l}:`), `${s.name}: ${l}`);
   }
+});
+
+test('paslaugų sąrašas /admin lange vadinamas taip pat, kaip skyrius ir meniu punktas svetainėje', () => {
+  assert.equal(k.singletons.find((s) => s.name === 'paslaugos')?.fields[0]?.label, PASLAUGU_SKYRIUS);
 });
 
 test('kol savo domeno nėra, jo datos neprašoma, o nupirkus – laukas privalo atsirasti', () => {

@@ -1,14 +1,21 @@
 /* Kiekvienas puslapio tipas kiekviename plotyje: nėra horizontalaus slinkimo, niekas neišlenda
-   už krašto, liečiami valdikliai ne mažesni kaip 44 px, nėra klaidų ir išorinių užklausų. */
+   už krašto, liečiami valdikliai ne mažesni kaip 44 px, tekstas įskaitomas, antraštės nuoseklios, nėra klaidų ir
+   išorinių užklausų. */
 import { expect, test, type Page } from '@playwright/test';
 import { apsimesti, busena } from './cms.ts';
+import { kontrastoIrankiai } from './kontrastas.ts';
 import { DARBAI, id } from './pavyzdziai/darbai.mjs';
 
+test.beforeEach(({ page }) => page.addInitScript(kontrastoIrankiai));
+
 const PUSLAPIAI = [
-  '/', '/darbai/', `/darbai/${id(DARBAI[0]!)}/`, `/darbai/${id(DARBAI[2]!)}/`, '/darbai/2025-05-09-pasukta/', '/darbai/2025-05-06-maza/', '/privatumas/', '/404.html',
+  '/', '/darbai/', `/darbai/${id(DARBAI[0]!)}/`, `/darbai/${id(DARBAI[2]!)}/`, '/darbai/2025-05-09-pasukta/', '/darbai/2025-05-08-stacios/', '/darbai/2025-05-06-maza/', '/privatumas/', '/404.html',
 ];
 /** Kitas turinys (tests/serveris.mjs) – tikroje svetainėje tokių adresų nėra. */
-const KITAS_TURINYS = ['/be-darbu/', '/be-darbu/darbai/', '/pasirinktas/', '/be-pries/'];
+const KITAS_TURINYS = [
+  '/be-darbu/', '/be-darbu/darbai/', '/vienas/', '/vienas/darbai/', '/vienas/darbas/', '/vienas-be-pries/', '/vienas-be-pries/darbas/',
+  '/be-pries/', '/be-pries/darbai/', '/trys/', '/pasirinktas/',
+];
 const EKRANAI: [number, number][] = [
   [320, 640], [360, 740], [390, 844], [430, 932], [844, 390], [600, 960], [768, 1024], [820, 1180],
   [1024, 768], [1180, 820], [1280, 800], [1440, 900], [1920, 1080],
@@ -25,8 +32,8 @@ const patikrinti = (page: Page, telefonas: boolean) => page.evaluate((tikrintiDy
     if (!matomas(e)) continue;
     const r = e.getBoundingClientRect();
     if (!r.width || !r.height) continue;
-    const slenka = e.parentElement?.closest('.zymes'); // telefone rūšių žymės slenka į šoną
-    if ((r.right > plotis + 0.5 || r.left < -0.5) && !(slenka && slenka.scrollWidth > slenka.clientWidth)) islenda.push(`${vardas(e)} ${Math.round(r.left)}–${Math.round(r.right)}`);
+    // Nematomas slankiklis tyčia platesnis už palyginimą, kuris jį apkerpa
+    if ((r.right > plotis + 0.5 || r.left < -0.5) && !e.matches('.pp__slankiklis')) islenda.push(`${vardas(e)} ${Math.round(r.left)}–${Math.round(r.right)}`);
     if (!tikrintiDydi || !e.matches('a, button, input, select, textarea')) continue;
     // Nuorodoms sakinio viduje dydžio reikalavimas netaikomas (WCAG 2.5.8 išimtis)
     const eilute = e.closest('p, li, dd, h2, h3');
@@ -41,7 +48,7 @@ const patikrinti = (page: Page, telefonas: boolean) => page.evaluate((tikrintiDy
   for (const t of document.querySelectorAll('main .talpa')) {
     const s = getComputedStyle(t);
     const krastas = t.getBoundingClientRect().right - parseFloat(s.paddingRight);
-    for (const e of t.querySelectorAll('*')) if (matomas(e) && !e.closest('.zymes') && e.getBoundingClientRect().right > krastas + 0.5) islenda.push(`už paraštės: ${vardas(e)} ${Math.round(e.getBoundingClientRect().right - krastas)} px`);
+    for (const e of t.querySelectorAll('*')) if (matomas(e) && !e.matches('.pp__slankiklis') && e.getBoundingClientRect().right > krastas + 0.5) islenda.push(`už paraštės: ${vardas(e)} ${Math.round(e.getBoundingClientRect().right - krastas)} px`);
   }
   // Žodis antraštėje neperlaužtas per dvi eilutes (jei jame nėra brūkšnelio)
   const lauzyti: string[] = [];
@@ -57,36 +64,77 @@ const patikrinti = (page: Page, telefonas: boolean) => page.evaluate((tikrintiDy
       }
     }
   }
-  return { lauzyti, slinkimas: document.documentElement.scrollWidth - plotis, islenda: islenda.slice(0, 5), mazi: mazi.slice(0, 8) };
+  // Matomo teksto kontrastas – ne mažesnis kaip 4,5:1, didelio (nuo 24 px arba nuo 18,66 px pusjuodžio) – 3:1
+  const blankus = new Set<string>();
+  const visi = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (visi.nextNode()) {
+    const e = visi.currentNode.parentElement!;
+    if (!visi.currentNode.nodeValue?.trim() || !matomas(e)) continue;
+    const s = getComputedStyle(e);
+    const dydis = parseFloat(s.fontSize);
+    const santykis = window.kontrastas.suFonu(s.color, e);
+    if (santykis < (dydis >= 24 || (dydis >= 18.66 && Number(s.fontWeight) >= 700) ? 3 : 4.5)) blankus.add(`${vardas(e)} ${santykis.toFixed(2)}:1`);
+  }
+  // Viena H1, o lygiai nešokinėja (po H2 – ne iškart H4)
+  const lygiai = [...document.querySelectorAll('h1, h2, h3, h4, h5, h6')].filter(matomas).map((h) => Number(h.tagName[1]));
+  const antrastes = lygiai.filter((x) => x === 1).length === 1 && lygiai.every((x, i) => x <= (lygiai[i - 1] ?? 0) + 1) ? [] : lygiai;
+  // Antraštės dalys (ženklas, meniu, mygtukas) viena ant kitos neužlipa
+  const dalys = [...document.querySelectorAll('.antraste .zenklas__vardas, .antraste .meniu a, .antraste .mygtukas')].filter(matomas).map((e) => e.getBoundingClientRect());
+  const uzlipa = dalys.filter((r, i) => i > 0 && r.left < dalys[i - 1]!.right + 8).length;
+  // Tarp paskutinio skyriaus ir poraštės nelieka kitos spalvos juostos
+  const paskutinis = [...document.querySelectorAll('main > section')].at(-1);
+  const juosta = paskutinis ? Math.round(document.querySelector('.poraste')!.getBoundingClientRect().top - paskutinis.getBoundingClientRect().bottom) : 0;
+  return { lauzyti, slinkimas: document.documentElement.scrollWidth - plotis, islenda: islenda.slice(0, 5), mazi: mazi.slice(0, 8), blankus: [...blankus].slice(0, 5), antrastes, uzlipa, juosta };
 }, telefonas);
+const TVARKINGA = { lauzyti: [], slinkimas: 0, islenda: [], mazi: [], blankus: [], antrastes: [], uzlipa: 0, juosta: 0 };
+
+/** Konsolės klaidos ir įspėjimai. */
+function konsole(page: Page): string[] {
+  const klaidos: string[] = [];
+  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') klaidos.push(`konsolė: ${m.text()}`); });
+  page.on('pageerror', (e) => klaidos.push(`skriptas: ${e.message}`));
+  return klaidos;
+}
 
 for (const [width, height] of EKRANAI) {
   const lieciamas = width <= 1180;
   const telefonas = width <= 430 || height <= 430;
   test.describe(`${width}×${height}`, () => {
     test.use({ viewport: { width, height }, hasTouch: lieciamas, isMobile: lieciamas });
-    test('visi puslapiai', async ({ page, baseURL }) => {
-      const klaidos: string[] = [];
-      page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') klaidos.push(`konsolė: ${m.text()}`); });
-      page.on('pageerror', (e) => klaidos.push(`skriptas: ${e.message}`));
-      page.on('request', (r) => { if (!r.url().startsWith(baseURL ?? '') && !/^(?:data|blob):/.test(r.url()) && !page.url().endsWith('/admin/bukle/')) klaidos.push(`išorinė užklausa: ${r.url()}`); });
-      for (const p of [...PUSLAPIAI, ...KITAS_TURINYS]) {
+    for (const [vardas, puslapiai] of [['visi puslapiai', PUSLAPIAI], ['kitas turinys', KITAS_TURINYS]] as const) test(vardas, async ({ page, baseURL }) => {
+      const klaidos = konsole(page);
+      page.on('request', (r) => { if (!r.url().startsWith(baseURL ?? '') && !/^(?:data|blob):/.test(r.url())) klaidos.push(`išorinė užklausa: ${r.url()}`); });
+      for (const p of puslapiai) {
         await page.goto(p);
         await page.evaluate(() => document.fonts.ready);
-        const r = await patikrinti(page, telefonas);
-        expect.soft(r, p).toEqual({ lauzyti: [], slinkimas: 0, islenda: [], mazi: [] });
+        expect.soft(await patikrinti(page, telefonas), p).toEqual(TVARKINGA);
       }
+      expect(klaidos).toEqual([]);
+    });
+    test('būklės puslapis', async ({ page }) => {
       // Būklės puslapis kreipiasi į „GitHub“; ilgiausi tekstai – kai svetainė nepublikuota
+      const klaidos = konsole(page);
       const { kitos } = await apsimesti(page, busena(0.97), 'talpa');
       await page.goto('/admin/bukle/');
       await expect(page.locator('[data-isvada]')).toContainText('Svetainė neatnaujinama');
       await page.locator('summary').click();
-      expect.soft(await patikrinti(page, telefonas), '/admin/bukle/').toEqual({ lauzyti: [], slinkimas: 0, islenda: [], mazi: [] });
+      expect.soft(await patikrinti(page, telefonas), '/admin/bukle/').toEqual(TVARKINGA);
       expect(kitos).toEqual([]);
       expect(klaidos).toEqual([]);
     });
   });
 }
+
+/* Siauriausiame kompiuterio lange meniu su visais punktais dar turi tilpti greta ženklo ir mygtuko */
+test('antraštė su keturiais meniu punktais telpa nuo 992 px', async ({ page }) => {
+  for (const width of [992, 1000, 1060, 1119, 1120, 1160]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/trys/');
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('.meniu a')).toHaveText(['Darbai', 'Ką pertraukiame', 'Kainos', 'Kontaktai']);
+    expect.soft(await patikrinti(page, false), `${width} px`).toEqual(TVARKINGA);
+  }
+});
 
 /* Telefono numeris visur toks, koks surenkamas, ir niekur neperlaužtas */
 for (const width of [320, 360, 390, 768, 992, 993, 1280]) {

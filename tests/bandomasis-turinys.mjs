@@ -24,11 +24,23 @@ async function nuotraukos(katalogas, d, i) {
   return { nuotraukos: vardai, ...(d.pries ? { pries: 'pries.webp' } : {}) };
 }
 
-/** @typedef {'pilnas' | 'tuscias' | 'be-darbu' | 'pasirinktas' | 'be-pries'} Rusis
-    pilnas – devyni pavyzdiniai darbai, paslaugos; `netvarkingi` prideda ir nepilnų bei sugadintų;
-    tuscias – neužpildyta nieko; be-darbu – yra tik kontaktai;
-    pasirinktas – viršuje pasirinktas darbas be „prieš“, yra kainos; be-pries – du vienos rūšies darbai be „prieš“,
-    o pasirinktas viršuje – ištrintas
+/** Turinio variantai. `darbai` – kurie iš pavyzdinių (nenurodyta – visi devyni), `virsuje` – pasirinktas pradžiai. */
+const VARIANTAI = {
+  pilnas: {},
+  'be-darbu': { darbai: [], paslaugos: [], kontaktai: { vardas: '', facebook: null } },
+  vienas: { darbai: [DARBAI[0]] },
+  'vienas-be-pries': { darbai: [DARBAI[2]], kontaktai: { epastas: '', facebook: '' } },
+  'be-pries': { darbai: DARBAI.filter((d) => d.rusis === 'Kėdės' && !d.pries), virsuje: '2020-01-01-istrintas' },
+  trys: { darbai: DARBAI.slice(0, 3), kainos: KAINOS },
+  pasirinktas: { virsuje: id(DARBAI[4]), kainos: KAINOS },
+};
+
+/** @typedef {keyof typeof VARIANTAI | 'tuscias'} Rusis
+    pilnas – devyni darbai, paslaugos, be kainų; `netvarkingi` prideda ir nepilnų bei sugadintų;
+    tuscias – neužpildyta nieko; be-darbu – yra tik kontaktai, be „Facebook“;
+    vienas – vienintelis darbas su „prieš“ ir aprašymu; vienas-be-pries – be jų, o kontaktuose – tik telefonas;
+    be-pries – du vienos rūšies darbai be „prieš“, o pasirinktas viršuje – ištrintas;
+    trys – trys darbai ir kainos; pasirinktas – devyni darbai, viršuje pasirinktas be „prieš“, yra kainos
     @param {Rusis} rusis
     @param {string} vardas – katalogo vardas, kad vienu metu vykdomi testai vienas kitam netrukdytų
     @param {boolean} netvarkingi */
@@ -50,14 +62,13 @@ export async function paruostiTurini(rusis, vardas = rusis, netvarkingi = false)
     return aplinka;
   }
 
-  const darbai = rusis === 'be-darbu' ? [] : rusis === 'be-pries' ? DARBAI.filter((d) => d.rusis === 'Kėdės' && !d.pries) : DARBAI;
-  const pasirinktas = rusis === 'pasirinktas' ? id(DARBAI[4]) : rusis === 'be-pries' ? '2020-01-01-istrintas' : undefined;
-  rasyti('data/pradzia.yml', { ...PRADZIA, ...(pasirinktas ? { darbas: pasirinktas } : {}) });
-  rasyti('data/paslaugos.yml', { paslaugos: rusis === 'be-darbu' ? [] : PASLAUGOS });
-  rasyti('data/kainos.yml', rusis === 'pasirinktas' ? KAINOS : { eilutes: [] });
-  rasyti('data/kontaktai.yml', rusis === 'be-darbu' ? { ...KONTAKTAI, vardas: '', facebook: null } : KONTAKTAI);
+  const v = VARIANTAI[rusis];
+  rasyti('data/pradzia.yml', { ...PRADZIA, ...(v.virsuje ? { darbas: v.virsuje } : {}) });
+  rasyti('data/paslaugos.yml', { paslaugos: v.paslaugos ?? PASLAUGOS });
+  rasyti('data/kainos.yml', v.kainos ?? { eilutes: [] });
+  rasyti('data/kontaktai.yml', { ...KONTAKTAI, ...v.kontaktai });
   rasyti('data/nustatymai.yml', {});
-  await Promise.all(darbai.map(async (d) => {
+  await Promise.all((v.darbai ?? DARBAI).map(async (d) => {
     const katalogas = path.join(saknis, 'darbai', id(d));
     const foto = await nuotraukos(katalogas, d, DARBAI.indexOf(d));
     rasyti(`darbai/${id(d)}/index.yml`, { pavadinimas: d.pavadinimas, rusis: d.rusis, ...foto, ...(d.aprasas ? { aprasas: d.aprasas } : {}), data: d.data });
